@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Gym Dashboard — SmartBell Growth</title>
+<style>
+  :root{--accent:#38bdf8;--navy:#1d4ed8;--bg:#070d20;--card:#101a3c;--card2:#0d1734;--text:#f1f5f9;--muted:#94a3b8;--line:#1f2c55;--ok:#22c55e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);padding:0 20px 60px}
+  .wrap{max-width:1000px;margin:0 auto}
+  header{padding:26px 0;border-bottom:1px solid var(--line);margin-bottom:28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bell{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--navy),var(--accent))}
+  h1{font-size:20px;letter-spacing:-.02em}
+  .tier{margin-left:auto;background:rgba(56,189,248,.12);color:var(--accent);font-size:11px;font-weight:800;padding:5px 12px;border-radius:99px;letter-spacing:.05em}
+  .gymname{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:26px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .kpi b{display:block;font-size:32px;letter-spacing:-.02em;margin-bottom:4px}
+  .kpi span{font-size:12.5px;color:var(--muted)}
+  .kpi .up{color:var(--ok);font-size:12px;font-weight:700}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+  .panel h2{font-size:15px;margin-bottom:14px}
+  .bar{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .bar .lbl{width:130px;font-size:13px;color:var(--muted);flex-shrink:0}
+  .bar .track{flex:1;height:9px;background:var(--card2);border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--accent));border-radius:99px}
+  .bar .val{width:38px;text-align:right;font-size:12.5px;color:var(--text);font-weight:700}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  td{padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  td.muted{color:var(--muted)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btn{background:var(--accent);color:#06122e;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+  .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+  .demo{background:rgba(249,115,22,.12);color:#f97316;font-size:11.5px;font-weight:700;padding:8px 12px;border-radius:8px;margin-bottom:20px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bell"></div>
+    <div><h1>Flex Appeal — Member Insights</h1><div class="gymname">smartbell.fit/flexappeal · last 30 days</div></div>
+    <div class="tier">GROWTH PLAN</div>
+  </header>
+
+  <div class="demo">SAMPLE DATA — this is what your owner dashboard looks like once members start using SmartBell.</div>
+
+  <div class="grid">
+    <div class="kpi"><b>127</b><span>plans created</span><div class="up">▲ 23 vs last month</div></div>
+    <div class="kpi"><b>84</b><span>members returned to the coach</span><div class="up">66% came back</div></div>
+    <div class="kpi"><b>19</b><span>trainer referral clicks</span><div class="up">▲ 6 vs last month</div></div>
+    <div class="kpi"><b>41</b><span>emails captured (opted in)</span><div class="up">warm leads</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>What your members are training for</h2>
+    <div class="bar"><span class="lbl">Lose fat</span><span class="track"><span class="fill" style="width:41%"></span></span><span class="val">41%</span></div>
+    <div class="bar"><span class="lbl">Build muscle</span><span class="track"><span class="fill" style="width:28%"></span></span><span class="val">28%</span></div>
+    <div class="bar"><span class="lbl">General fitness</span><span class="track"><span class="fill" style="width:15%"></span></span><span class="val">15%</span></div>
+    <div class="bar"><span class="lbl">Get stronger</span><span class="track"><span class="fill" style="width:9%"></span></span><span class="val">9%</span></div>
+    <div class="bar"><span class="lbl">Mobility</span><span class="track"><span class="fill" style="width:7%"></span></span><span class="val">7%</span></div>
+    <div class="note"><b>What to do with this:</b> 41% want fat loss — that's your InBody scan and small-group training audience. Consider a "Cut Club" 6-week challenge.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Warm leads — members who opted in</h2>
+    <table>
+      <tr><th>Member</th><th>Goal</th><th>Days/wk</th><th>Joined</th></tr>
+      <tr><td>Marcus T.</td><td>Build muscle</td><td class="muted">4</td><td class="muted">2 days ago</td></tr>
+      <tr><td>Priya S.</td><td>Lose fat</td><td class="muted">3</td><td class="muted">3 days ago</td></tr>
+      <tr><td>Dan R.</td><td>Get stronger</td><td class="muted">5</td><td class="muted">5 days ago</td></tr>
+      <tr><td>Alicia M.</td><td>Mobility</td><td class="muted">2</td><td class="muted">6 days ago</td></tr>
+    </table>
+    <div class="actions">
+      <a class="btn" href="#" onclick="return false">Export CSV</a>
+      <a class="btn ghost" href="#" onclick="return false">Email this list to me weekly</a>
+    </div>
+    <div class="note">Members explicitly opted in to be contacted by Flex Appeal about training and offers.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Equipment members ask about most</h2>
+    <div class="bar"><span class="lbl">Leg curl machine</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="val">21</span></div>
+    <div class="bar"><span class="lbl">Hip thrust setup</span><span class="track"><span class="fill" style="width:52%"></span></span><span class="val">16</span></div>
+    <div class="bar"><span class="lbl">Cable crossover</span><span class="track"><span class="fill" style="width:34%"></span></span><span class="val">10</span></div>
+    <div class="note"><b>What to do with this:</b> members repeatedly hit plans that want a leg curl. That's a data-backed equipment purchase — and a reason to tell them when it arrives.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Your promo cards</h2>
+    <table>
+      <tr><th>Offer</th><th>Shown to</th><th>Status</th></tr>
+      <tr><td>InBody 270 body scan</td><td class="muted">Fat loss · Muscle · General</td><td style="color:var(--ok)">Live</td></tr>
+      <tr><td>Free group classes</td><td class="muted">General · Mobility · Endurance</td><td style="color:var(--ok)">Live</td></tr>
+      <tr><td>Chiropractic &amp; massage</td><td class="muted">All members</td><td style="color:var(--ok)">Live</td></tr>
+    </table>
+    <div class="actions"><a class="btn ghost" href="mailto:liamhkelley1706@gmail.com?subject=Update%20my%20SmartBell%20promos">Request a change</a></div>
+    <div class="note">Growth plan includes same-week changes to your offers, branding, and equipment list.</div>
+  </div>
+</div>
+</body>
+</html>

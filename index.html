@@ -1,525 +1,205 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Innate Curated — Clean Wellness, No Junk</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #0D0D0D; --bg2: #111111; --bg3: #181818;
-      --cream: #F2EDE4; --cream-muted: #9A9189;
-      --sage: #8E9E78; --sage-light: #A8B890;
-      --border: rgba(255,255,255,0.06);
-      --border-hover: rgba(255,255,255,0.13);
-      --img-bg: #FFFFFF;
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--cream); font-family: var(--font); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; text-decoration: none; }
-
-    /* NAV */
-    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; height: 64px; background: rgba(13,13,13,0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
-    .nav-logo { display: flex; flex-direction: column; line-height: 1; }
-    .nav-logo span:first-child { font-size: 13px; font-weight: 400; letter-spacing: 7px; color: var(--cream); }
-    .nav-logo span:last-child { font-size: 8px; letter-spacing: 5px; color: var(--sage); margin-top: 3px; }
-    .nav-links { display: flex; gap: 36px; list-style: none; }
-    .nav-links a { font-size: 11px; letter-spacing: 2px; color: var(--cream-muted); transition: color 0.2s; }
-    .nav-links a:hover { color: var(--cream); }
-
-    /* HERO */
-    .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 48px 80px; position: relative; overflow: hidden; }
-    .hero::before { content: ''; position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(142,158,120,0.05) 0%, transparent 65%); pointer-events: none; }
-    .hero-leaf { margin-bottom: 52px; }
-    .hero-eyebrow { font-size: 10px; letter-spacing: 5px; color: var(--sage); margin-bottom: 28px; }
-    .hero-title { font-size: clamp(52px, 9vw, 96px); font-weight: 300; letter-spacing: 18px; line-height: 1; color: var(--cream); margin-bottom: 6px; }
-    .hero-subtitle { font-size: clamp(13px, 2vw, 17px); letter-spacing: 7px; color: var(--sage); margin-bottom: 44px; }
-    .hero-desc { max-width: 500px; font-size: 15px; color: var(--cream-muted); line-height: 1.9; margin-bottom: 52px; }
-    .hero-cta { display: inline-flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-    .btn { display: inline-block; padding: 13px 30px; font-size: 10px; letter-spacing: 3px; border: 1px solid; transition: all 0.2s; cursor: pointer; }
-    .btn-primary { background: var(--sage); border-color: var(--sage); color: #0D0D0D; }
-    .btn-primary:hover { background: var(--sage-light); border-color: var(--sage-light); }
-    .btn-secondary { background: transparent; border-color: var(--border); color: var(--cream-muted); }
-    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); color: var(--cream); }
-    .hero-scroll { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--cream-muted); font-size: 9px; letter-spacing: 3px; }
-    .scroll-line { width: 1px; height: 36px; background: linear-gradient(to bottom, var(--sage), transparent); }
-
-    /* SHARED SECTION */
-    section { padding: 100px 48px; }
-    .section-inner { max-width: 1100px; margin: 0 auto; }
-    .section-label { font-size: 9px; letter-spacing: 5px; color: var(--sage); margin-bottom: 14px; }
-    .section-title { font-size: clamp(30px, 4vw, 48px); font-weight: 300; letter-spacing: 8px; color: var(--cream); margin-bottom: 18px; }
-    .divider { width: 36px; height: 1px; background: var(--sage); margin-bottom: 44px; }
-
-    /* CATEGORY OVERVIEW */
-    .categories { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); margin-top: 56px; }
-    .category-card { background: var(--bg2); padding: 44px 36px; display: flex; flex-direction: column; gap: 14px; transition: background 0.2s; }
-    .category-card:hover { background: var(--bg3); }
-    .cat-icon { width: 36px; height: 36px; }
-    .cat-name { font-size: 12px; letter-spacing: 4px; color: var(--cream); }
-    .cat-desc { font-size: 13px; color: var(--cream-muted); line-height: 1.65; }
-    .cat-link { font-size: 10px; letter-spacing: 2px; color: var(--sage); margin-top: auto; }
-
-    /* PRODUCT SECTIONS */
-    .product-section { border-top: 1px solid var(--border); }
-    .product-section.alt { background: var(--bg2); }
-
-    .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 44px; }
-    .section-header-left .section-label { margin-bottom: 10px; }
-    .section-header-left .section-title { margin-bottom: 0; }
-    .section-header-right { font-size: 10px; letter-spacing: 2px; color: var(--cream-muted); padding-bottom: 6px; }
-
-    /* MAGAZINE GRID */
-    .mag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .mag-grid.four-col { grid-template-columns: repeat(4, 1fr); }
-
-    .p-card { background: var(--bg3); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; transition: border-color 0.25s, transform 0.25s; cursor: pointer; }
-    .p-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
-    .p-card.featured { grid-column: span 2; }
-
-    .p-img { background: var(--img-bg); display: flex; align-items: center; justify-content: center; padding: 28px; height: 220px; overflow: hidden; flex-shrink: 0; }
-    .p-card.featured .p-img { height: 340px; }
-    .p-img img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.3s; }
-    .p-card:hover .p-img img { transform: scale(1.03); }
-
-    .p-body { padding: 22px 24px 26px; flex: 1; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); }
-    .p-tag { font-size: 9px; letter-spacing: 3px; color: var(--sage); }
-    .p-name { font-size: 13px; letter-spacing: 0.5px; color: var(--cream); line-height: 1.45; font-weight: 400; }
-    .p-card.featured .p-name { font-size: 16px; }
-    .p-desc { font-size: 12px; color: var(--cream-muted); line-height: 1.65; flex: 1; }
-    .p-card.featured .p-desc { font-size: 13px; }
-    .p-shop { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 10px; letter-spacing: 2px; color: var(--sage); align-self: flex-start; border-bottom: 1px solid rgba(142,158,120,0.25); padding-bottom: 2px; transition: border-color 0.2s; }
-    .p-shop:hover { border-color: var(--sage); }
-
-    /* HOW WE CURATE */
-    .how-section { background: var(--bg2); border-top: 1px solid var(--border); }
-    .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; margin-top: 56px; }
-    .how-text p { color: var(--cream-muted); margin-bottom: 18px; font-size: 14px; line-height: 1.85; }
-    .how-steps { display: flex; flex-direction: column; }
-    .how-step { padding: 26px 0; border-bottom: 1px solid var(--border); display: flex; gap: 22px; }
-    .how-step:first-child { border-top: 1px solid var(--border); }
-    .step-num { font-size: 10px; letter-spacing: 2px; color: var(--sage); min-width: 22px; padding-top: 2px; }
-    .step-content h4 { font-size: 11px; letter-spacing: 3px; font-weight: 400; color: var(--cream); margin-bottom: 5px; }
-    .step-content p { font-size: 13px; color: var(--cream-muted); line-height: 1.6; }
-
-    /* THE STANDARD */
-    .standard-section { border-top: 1px solid var(--border); }
-    .standard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); margin-top: 56px; }
-    .std-item { background: var(--bg); padding: 36px; }
-    .std-item h3 { font-size: 11px; letter-spacing: 3px; font-weight: 400; color: var(--cream); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
-    .std-item h3::before { content: ''; display: inline-block; width: 5px; height: 5px; background: var(--sage); border-radius: 50%; flex-shrink: 0; }
-    .std-item p { font-size: 13px; color: var(--cream-muted); line-height: 1.7; }
-    .std-note { margin-top: 36px; padding: 24px 36px; border: 1px solid var(--border); font-size: 13px; color: var(--cream-muted); line-height: 1.7; }
-    .std-note em { color: var(--cream); font-style: normal; }
-
-    /* EMAIL */
-    .email-section { background: var(--bg2); border-top: 1px solid var(--border); text-align: center; }
-    .email-section .section-label, .email-section .section-title, .email-section .divider { margin-left: auto; margin-right: auto; }
-    .email-desc { max-width: 460px; margin: 0 auto 36px; color: var(--cream-muted); font-size: 14px; line-height: 1.85; }
-    .email-form { display: flex; max-width: 440px; margin: 0 auto; }
-    .email-form input { flex: 1; padding: 13px 18px; background: var(--bg); border: 1px solid var(--border); border-right: none; color: var(--cream); font-size: 12px; font-family: var(--font); outline: none; transition: border-color 0.2s; }
-    .email-form input::placeholder { color: var(--cream-muted); opacity: 0.45; }
-    .email-form input:focus { border-color: var(--sage); }
-    .email-form button { padding: 13px 26px; background: var(--sage); border: 1px solid var(--sage); color: #0D0D0D; font-size: 10px; letter-spacing: 2px; font-family: var(--font); cursor: pointer; transition: background 0.2s; white-space: nowrap; }
-    .email-form button:hover { background: var(--sage-light); }
-    .email-note { margin-top: 14px; font-size: 10px; color: var(--cream-muted); opacity: 0.5; letter-spacing: 1px; }
-
-    /* FOOTER */
-    footer { padding: 44px 48px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .footer-logo span:first-child { font-size: 11px; letter-spacing: 6px; color: var(--cream); display: block; }
-    .footer-logo span:last-child { font-size: 8px; letter-spacing: 4px; color: var(--sage); }
-    .footer-links { display: flex; gap: 28px; list-style: none; }
-    .footer-links a { font-size: 10px; letter-spacing: 2px; color: var(--cream-muted); transition: color 0.2s; }
-    .footer-links a:hover { color: var(--cream); }
-    .footer-copy { font-size: 10px; color: var(--cream-muted); opacity: 0.35; letter-spacing: 1px; }
-    .disclaimer { font-size: 10px; color: var(--cream-muted); opacity: 0.3; letter-spacing: 0.5px; text-align: center; padding: 0 48px 28px; line-height: 1.6; max-width: 700px; margin: 0 auto; }
-
-    /* RESPONSIVE */
-    @media (max-width: 900px) {
-      nav { padding: 0 24px; }
-      .nav-links { display: none; }
-      section { padding: 64px 24px; }
-      .hero { padding: 96px 24px 64px; }
-      .category-grid { grid-template-columns: 1fr; }
-      .mag-grid, .mag-grid.four-col { grid-template-columns: 1fr 1fr; }
-      .p-card.featured { grid-column: span 2; }
-      .how-grid { grid-template-columns: 1fr; gap: 40px; }
-      .standard-grid { grid-template-columns: 1fr; }
-      .email-form { flex-direction: column; }
-      .email-form input { border-right: 1px solid var(--border); border-bottom: none; }
-      footer { flex-direction: column; gap: 22px; text-align: center; }
-      .footer-links { flex-wrap: wrap; justify-content: center; }
-    }
-    @media (max-width: 580px) {
-      .mag-grid, .mag-grid.four-col { grid-template-columns: 1fr; }
-      .p-card.featured { grid-column: span 1; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartBell — AI Workout Plans for Your Gym's Members</title>
+<meta name="description" content="SmartBell gives every member of your gym a personalized, AI-powered workout plan built from YOUR equipment. Reduce churn, help beginners, sell more training.">
+<style>
+  :root{--accent:#38bdf8;--accent2:#7dd3fc;--navy:#1d4ed8;--navy2:#172554;--dark:#070d20;--dark2:#0b1330;--card:#101a3c;--text:#f1f5f9;--muted:#94a3b8;--line:#1f2c55}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--dark);color:var(--text);line-height:1.6}
+  .container{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:80px 0}
+  h1{font-size:clamp(34px,5.5vw,56px);line-height:1.1;letter-spacing:-.03em;font-weight:800}
+  h2{font-size:clamp(26px,3.5vw,36px);letter-spacing:-.02em;font-weight:800;margin-bottom:12px}
+  .kicker{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+  .sub{color:var(--muted);font-size:17px;max-width:640px}
+  .accent{color:var(--accent)}
+  /* nav */
+  nav{position:sticky;top:0;background:rgba(15,17,21,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:50}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .bell{width:34px;height:34px;background:linear-gradient(135deg,var(--navy),var(--accent));border-radius:9px;display:flex;align-items:center;justify-content:center}
+  .bell svg{width:19px;height:19px;color:#fff}
+  .nav-links{display:flex;gap:26px;align-items:center}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+  .nav-links a:hover{color:var(--text)}
+  .btn{display:inline-block;background:linear-gradient(135deg,var(--navy),#0284c7);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:11px;font-size:15px;transition:transform .1s,box-shadow .2s;border:none;cursor:pointer}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(56,189,248,.3)}
+  .btn.sm{padding:9px 18px;font-size:13.5px}
+  .btn.outline{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+  @media(max-width:640px){.nav-links a:not(.btn){display:none}}
+  /* hero */
+  .hero{padding:96px 0 72px;text-align:center;background:radial-gradient(ellipse 80% 55% at 50% -10%,rgba(56,189,248,.13),transparent)}
+  .hero .sub{margin:22px auto 34px}
+  .hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:44px;justify-content:center;margin-top:56px;flex-wrap:wrap}
+  .stat b{font-size:30px;display:block;color:var(--accent);letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--muted)}
+  /* problem */
+  .cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:40px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .pcard .ico{margin-bottom:14px}
+  .pcard .ico svg{width:30px;height:30px;color:var(--accent)}
+  .pcard h3{font-size:17px;margin-bottom:8px}
+  .pcard p{color:var(--muted);font-size:14.5px}
+  /* how */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:44px}
+  .step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 24px 24px}
+  .step .num{position:absolute;top:-16px;left:22px;background:linear-gradient(135deg,var(--navy),#0284c7);color:#fff;font-weight:800;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .step h3{font-size:16px;margin:8px 0 8px}
+  .step p{color:var(--muted);font-size:14px}
+  .alt{background:var(--dark2)}
+  /* pitch quote */
+  .quote{border-left:3px solid var(--accent);padding:6px 0 6px 22px;font-size:19px;font-style:italic;color:#d1d5db;max-width:720px;margin:40px auto 0}
+  .quote footer{font-size:13.5px;color:var(--muted);font-style:normal;margin-top:10px}
+  /* pricing */
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;margin-top:44px}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px;position:relative}
+  .plan.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .plan .flag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--accent);color:#06122e;font-size:11.5px;font-weight:800;padding:4px 14px;border-radius:99px;letter-spacing:.05em}
+  .plan h3{font-size:17px}
+  .price{font-size:42px;font-weight:800;letter-spacing:-.03em;margin:10px 0 2px}
+  .price small{font-size:15px;color:var(--muted);font-weight:500}
+  .plan ul{list-style:none;margin-top:20px}
+  .plan li{padding:7px 0;font-size:14.5px;color:#d1d5db;display:flex;gap:10px}
+  .plan li::before{content:"✓";color:var(--accent);font-weight:800}
+  .plan .btn{width:100%;text-align:center;margin-top:24px}
+  .plan .note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+  /* faq */
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+  summary{padding:19px 22px;font-weight:700;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::after{content:"+";color:var(--accent);font-size:22px;font-weight:400}
+  details[open] summary::after{content:"–"}
+  details p{padding:0 22px 20px;color:var(--muted);font-size:14.5px}
+  /* cta */
+  .bigcta{text-align:center;background:linear-gradient(180deg,var(--dark2),var(--dark));border-top:1px solid var(--line)}
+  .bigcta .sub{margin:16px auto 30px}
+  footer.site{border-top:1px solid var(--line);padding:34px 0;text-align:center;color:var(--muted);font-size:13px}
+</style>
 </head>
 <body>
 
-  <nav>
-    <div class="nav-logo"><span>INNATE</span><span>CURATED</span></div>
-    <ul class="nav-links">
-      <li><a href="#supplements">SUPPLEMENTS</a></li>
-      <li><a href="#skincare">SKINCARE</a></li>
-      <li><a href="#wellness">WELLNESS</a></li>
-      <li><a href="#standard">THE STANDARD</a></li>
-      <li><a href="#email">THE LIST</a></li>
-    </ul>
-  </nav>
+<nav><div class="container nav-in">
+  <div class="brand"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg></div>SmartBell</div>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a class="btn sm" href="/demo/">Try the live demo</a>
+  </div>
+</div></nav>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-leaf">
-      <svg width="34" height="58" viewBox="0 0 34 58" fill="none">
-        <path d="M17 2 C25 10 29 28 17 54 C5 28 9 10 17 2Z" stroke="#8E9E78" stroke-width="1.1" fill="none"/>
-        <line x1="17" y1="4" x2="17" y2="52" stroke="#8E9E78" stroke-width="0.7" opacity="0.45"/>
-        <line x1="17" y1="20" x2="10" y2="28" stroke="#8E9E78" stroke-width="0.6" opacity="0.35"/>
-        <line x1="17" y1="20" x2="24" y2="28" stroke="#8E9E78" stroke-width="0.6" opacity="0.35"/>
-        <line x1="17" y1="33" x2="9" y2="41" stroke="#8E9E78" stroke-width="0.6" opacity="0.35"/>
-        <line x1="17" y1="33" x2="25" y2="41" stroke="#8E9E78" stroke-width="0.6" opacity="0.35"/>
-      </svg>
-    </div>
-    <p class="hero-eyebrow">CLEAN WELLNESS — NO JUNK</p>
-    <h1 class="hero-title">INNATE</h1>
-    <p class="hero-subtitle">CURATED</p>
-    <p class="hero-desc">Most of what's out there is noise. This is the stuff I've actually tested, actually use, and actually trust. No fillers, no greenwashing, nothing that made the cut just because it looks good on a shelf.</p>
-    <div class="hero-cta">
-      <a href="#supplements" class="btn btn-primary">SEE WHAT I USE</a>
-      <a href="#standard" class="btn btn-secondary">MY STANDARD</a>
-    </div>
-    <div class="hero-scroll"><div class="scroll-line"></div><span>SCROLL</span></div>
-  </section>
+<header class="hero"><div class="container">
+  <div class="kicker">For gym owners</div>
+  <h1>Every member gets a plan.<br><span class="accent">Built from your equipment.</span></h1>
+  <p class="sub">SmartBell puts a QR code on your gym wall. New members scan it, answer a 60-second quiz, and get an AI-generated workout plan that uses only the machines and free weights <em>you actually have</em>. Branded to your gym, not ours.</p>
+  <div class="hero-cta">
+    <a class="btn" href="/demo/">See a live demo →</a>
+    <a class="btn outline" href="#pricing">View pricing</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><b>60 sec</b><span>from scan to plan</span></div>
+    <div class="stat"><b>$0</b><span>staff time per plan</span></div>
+    <div class="stat"><b>100%</b><span>your branding</span></div>
+  </div>
+</div></header>
 
-  <!-- CATEGORIES -->
-  <section class="categories" id="categories">
-    <div class="section-inner">
-      <p class="section-label">WHAT'S HERE</p>
-      <h2 class="section-title">THE CATEGORIES</h2>
-      <div class="divider"></div>
-      <div class="category-grid">
-        <a href="#supplements" class="category-card">
-          <svg class="cat-icon" viewBox="0 0 36 36" fill="none">
-            <rect x="11" y="7" width="14" height="22" rx="3" stroke="#8E9E78" stroke-width="1.1"/>
-            <line x1="18" y1="7" x2="18" y2="29" stroke="#8E9E78" stroke-width="0.7" opacity="0.4"/>
-            <line x1="14" y1="4" x2="22" y2="4" stroke="#8E9E78" stroke-width="1.1" stroke-linecap="round"/>
-          </svg>
-          <p class="cat-name">SUPPLEMENTS</p>
-          <p class="cat-desc">The ones I take every day. Nothing with proprietary blends, hidden fillers, or ingredients I can't explain.</p>
-          <p class="cat-link">BROWSE →</p>
-        </a>
-        <a href="#skincare" class="category-card">
-          <svg class="cat-icon" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="11" stroke="#8E9E78" stroke-width="1.1"/>
-            <circle cx="18" cy="18" r="4.5" stroke="#8E9E78" stroke-width="0.7" opacity="0.4"/>
-            <line x1="18" y1="7" x2="18" y2="3" stroke="#8E9E78" stroke-width="1.1" stroke-linecap="round"/>
-          </svg>
-          <p class="cat-name">SKINCARE</p>
-          <p class="cat-desc">I've gone through a lot of garbage to find these. Clean formulas that actually do something — no fragrance, no hormone disruptors.</p>
-          <p class="cat-link">BROWSE →</p>
-        </a>
-        <a href="#wellness" class="category-card">
-          <svg class="cat-icon" viewBox="0 0 36 36" fill="none">
-            <path d="M18 6 C25 12 27 20 18 30 C9 20 11 12 18 6Z" stroke="#8E9E78" stroke-width="1.1" fill="none"/>
-            <line x1="18" y1="8" x2="18" y2="28" stroke="#8E9E78" stroke-width="0.7" opacity="0.4"/>
-          </svg>
-          <p class="cat-name">WELLNESS</p>
-          <p class="cat-desc">The tools I actually keep using. Not the ones that sit in a drawer after a week.</p>
-          <p class="cat-link">BROWSE →</p>
-        </a>
-      </div>
-    </div>
-  </section>
+<section><div class="container">
+  <div class="kicker">The problem you already know</div>
+  <h2>Members who don't know what to do — quit.</h2>
+  <p class="sub">Half the people who join in January are gone by summer. It's rarely the price. It's that they walked in, felt lost, did 20 minutes on a treadmill, and never came back.</p>
+  <div class="cards3">
+    <div class="pcard"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.562Z"/></svg></div><h3>Churn is your silent killer</h3><p>Replacing a lost member costs far more than keeping one. Members with a structured plan show up more — and members who show up don't cancel.</p></div>
+    <div class="pcard"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></div><h3>Beginners feel intimidated</h3><p>They won't ask staff for help and they can't afford a personal trainer on day one. So they wander, plateau, and disappear.</p></div>
+    <div class="pcard"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div><h3>Generic apps send them elsewhere</h3><p>Fitness apps recommend machines you don't own and never mention your gym. SmartBell plans are built from <em>your</em> floor, under <em>your</em> brand.</p></div>
+  </div>
+</div></section>
 
-  <!-- SUPPLEMENTS -->
-  <section class="product-section" id="supplements">
-    <div class="section-inner">
-      <div class="section-header">
-        <div class="section-header-left">
-          <p class="section-label">CATEGORY 01</p>
-          <h2 class="section-title">SUPPLEMENTS</h2>
-          <div class="divider"></div>
-        </div>
-        <p class="section-header-right">8 PRODUCTS</p>
-      </div>
-      <div class="mag-grid">
-        <a class="p-card featured" href="https://www.amazon.com/Santa-Cruz-Paleo-Electrolytes-Hydration/dp/B0C66F5RFV?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/71RsOir1dOL._AC_UL640_QL65_.jpg" alt="Santa Cruz Paleo Electrolytes" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">HYDRATION</p>
-            <p class="p-name">Santa Cruz Paleo Electrolytes</p>
-            <p class="p-desc">This is what I put in my water every morning before anything else. No artificial dye, no mystery ingredients — just sodium, potassium, and magnesium, dosed properly. Most electrolyte products are glorified sports drinks. This one isn't.</p>
-            <span class="p-shop">SHOP ON AMAZON →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Santa-Cruz-Paleo-Magnesium-Potassium/dp/B0BZWYMZMC?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/61Bn-3Zmh2L._AC_UL640_QL65_.jpg" alt="Santa Cruz Paleo Magnesium & Potassium" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">MINERALS</p>
-            <p class="p-name">Santa Cruz Paleo Magnesium & Potassium</p>
-            <p class="p-desc">Magnesium before bed genuinely changed my sleep. Most people are deficient and don't know it. Clean source, no filler, pairs well with the electrolytes.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Seed-AM-02-Energy-Focus-Caffeine-Free/dp/B0FHYW18X6?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/714hjJJ9b6L._AC_UL640_QL65_.jpg" alt="Seed AM Energy + Focus" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">ENERGY</p>
-            <p class="p-name">Seed AM — Energy + Focus</p>
-            <p class="p-desc">No caffeine, no crash. I use this when I want clean focus without stacking more stimulants. The bioidentical approach is different from everything else in the energy category.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Seed-PM-02-Sleep-Restore-Bioidentical/dp/B0FHYPZWJ7?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/71OVeJCjpSL._AC_UL640_QL65_.jpg" alt="Seed PM Sleep + Restore" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">SLEEP</p>
-            <p class="p-name">Seed PM — Sleep + Restore</p>
-            <p class="p-desc">Not synthetic melatonin — bioidentical sleep support that works with your body instead of overriding it. No groggy morning, no dependency. The night version of the Seed AM stack.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Santa-Cruz-Paleo-NAC-Caps/dp/B0F1C8KW2P?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/61tLFwLTJeL._AC_UL640_QL65_.jpg" alt="Santa Cruz Paleo NAC + ALA" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">ANTIOXIDANT</p>
-            <p class="p-name">Santa Cruz Paleo NAC + ALA</p>
-            <p class="p-desc">NAC + ALA together support your body's natural glutathione production — your main antioxidant defense. Good for anyone training hard or trying to reduce their toxic load.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Santa-Cruz-Paleo-Skin-Supplement/dp/B0FCNZ57MZ?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/61TP8TBm19L._AC_UL640_QL65_.jpg" alt="Santa Cruz Paleo Skin & Eye Support" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">SKIN SUPPORT</p>
-            <p class="p-name">Santa Cruz Paleo Skin & Eye Support</p>
-            <p class="p-desc">Your skin health is largely an inside job. These are the targeted nutrients that actually show up in the research — not just on the label.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/ProMix-Nutrition-Dehydration-L-Carnitine-Circulation/dp/B0D9D71FKM?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/614-WNhYsbL._AC_UL640_QL65_.jpg" alt="Promix Organic Beetroot NO2" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">PERFORMANCE</p>
-            <p class="p-name">Promix Organic Beetroot NO2</p>
-            <p class="p-desc">Organic beetroot for nitric oxide support and better circulation. Pre-workout or daily. Clean as it gets — no artificial anything, just the actual ingredient.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Promix-Vitamin-Supplement-Fish-Count/dp/B0F9LP3C3F?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/51VVQ39IwYL._AC_UL640_QL65_.jpg" alt="Promix Fish Oil + Cod Liver" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">OMEGA-3</p>
-            <p class="p-name">Promix Fish Oil + Cod Liver</p>
-            <p class="p-desc">Most fish oils are already oxidized by the time you open them — rancid fat doesn't reduce inflammation, it causes it. Promix sources clean. This is the one I trust.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
+<section class="alt" id="how"><div class="container">
+  <div class="kicker">How it works</div>
+  <h2>Live in your gym within a week.</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h3>We map your gym</h3><p>You fill out a 10-minute equipment checklist (or send us photos of your floor — we'll do it for you). That becomes your gym's exercise universe.</p></div>
+    <div class="step"><div class="num">2</div><h3>We brand your portal</h3><p>Your logo, your colors, your gym's name. Members never see "SmartBell" — they see your gym investing in them.</p></div>
+    <div class="step"><div class="num">3</div><h3>Members scan &amp; quiz</h3><p>QR codes at the front desk and on the wall. Goals, experience, schedule, injuries — 60 seconds, phone-friendly, no app download.</p></div>
+    <div class="step"><div class="num">4</div><h3>AI builds their plan</h3><p>A full weekly split with sets, reps, rest and progression — using only equipment on your floor, with injury-safe substitutions built in.</p></div>
+  </div>
+  <blockquote class="quote">"It's not replacing your trainers — it's the on-ramp to them. Every plan can flag members who'd benefit from coaching and point them to your PT desk."<footer>— Why gyms with personal training programs love this</footer></blockquote>
+</div></section>
 
-  <!-- SKINCARE -->
-  <section class="product-section alt" id="skincare">
-    <div class="section-inner">
-      <div class="section-header">
-        <div class="section-header-left">
-          <p class="section-label">CATEGORY 02</p>
-          <h2 class="section-title">SKINCARE</h2>
-          <div class="divider"></div>
-        </div>
-        <p class="section-header-right">5 PRODUCTS</p>
-      </div>
-      <div class="mag-grid">
-        <a class="p-card featured" href="https://www.amazon.com/dp/B0CX4S3136?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/610o4ZqR7ZL._AC_UL640_QL65_.jpg" alt="Jumiso Salicylic Acid Cleanser" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">CLEANSER</p>
-            <p class="p-name">Jumiso Salicylic Acid Cleanser</p>
-            <p class="p-desc">Salicylic acid works inside the pore — this is the one cleanser I actually stuck with. Doesn't strip your face, doesn't leave that tight uncomfortable feeling. Just works, no junk ingredients.</p>
-            <span class="p-shop">SHOP ON AMAZON →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Toning-Polish-Pads-Hydrating-Niacinamide/dp/B0DC156Y5X?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/71Xy2v8lWjL._AC_UL640_QL65_.jpg" alt="JiYu Toning Brightening Pads" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">TONER</p>
-            <p class="p-name">JiYu Toning Brightening Pads</p>
-            <p class="p-desc">Niacinamide pre-soaked pads — swipe once, done. Evens tone and reduces pores without multiple products. I like that there's no cotton waste and nothing diluted in the process.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/PURITO-Post-Acne-Moisturizer-Silicone-Free-Non-Comedogenic/dp/B0D4Y6MNTF?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/41ktNHYvNgL._AC_UL640_QL65_.jpg" alt="Purito Barrier Cream" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">MOISTURIZER</p>
-            <p class="p-name">Purito Barrier Cream</p>
-            <p class="p-desc">Silicone-free, fragrance-free, and it actually sinks in instead of sitting on top. One of the cleanest moisturizers I've found. Good for everyone, especially if your skin reacts to most products.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Hyaluronic-Lip-Enhancer-OSEA-Malibu/dp/B0F1DBC811?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/51Y+sFWaf2L._AC_UL640_QL65_.jpg" alt="OSEA Hydrating Lip Oil" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">LIP CARE</p>
-            <p class="p-name">OSEA Hydrating Lip Oil</p>
-            <p class="p-desc">OSEA is one of the cleanest skincare brands out there. Marine-based hyaluronic acid, no synthetic fragrance — this is just a good lip oil that does what it says.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/TEREZ-HONOR-Vitamin-Eye-Patches/dp/B0F2KJH8NQ?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/71n9o+A3V+L._AC_UL640_QL65_.jpg" alt="Terez & Honor Undereye Patches" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">EYE CARE</p>
-            <p class="p-name">Terez & Honor Undereye Patches</p>
-            <p class="p-desc">Use these twice a week and you'll notice the difference under your eyes. Hydrogel with vitamin C and collagen — it's one of those things that feels indulgent but actually has a reason behind it.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-      </div>
+<section id="pricing"><div class="container">
+  <div class="kicker">Pricing</div>
+  <h2>Two ways to run SmartBell.</h2>
+  <p class="sub">Both cost less than one member's monthly dues. Growth pays for itself the first time a member books a training session.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>Core</h3>
+      <div class="price">$99<small>/mo</small></div>
+      <p class="sub" style="font-size:13.5px">Stop losing beginners.</p>
+      <ul>
+        <li>Branded AI coach + evidence-based plans</li>
+        <li>Built from your exact equipment</li>
+        <li>Unlimited member plans</li>
+        <li>QR signage kit (print-ready)</li>
+        <li>Equipment mapping — we do it for you</li>
+        <li>Plan updates on request</li>
+      </ul>
+      <a class="btn outline" href="#contact">Start with Core</a>
+      <div class="note">No setup fee · cancel anytime</div>
     </div>
-  </section>
-
-  <!-- WELLNESS -->
-  <section class="product-section" id="wellness">
-    <div class="section-inner">
-      <div class="section-header">
-        <div class="section-header-left">
-          <p class="section-label">CATEGORY 03</p>
-          <h2 class="section-title">WELLNESS</h2>
-          <div class="divider"></div>
-        </div>
-        <p class="section-header-right">6 PRODUCTS</p>
-      </div>
-      <div class="mag-grid">
-        <a class="p-card featured" href="https://www.amazon.com/Hatch-Restore-Sunrise-Alarm-Machine/dp/B0DLLSCVZW?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/81sysdEM3nL._AC_UL640_QL65_.jpg" alt="Hatch Restore Alarm Clock" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">SLEEP</p>
-            <p class="p-name">Hatch Restore Alarm Clock</p>
-            <p class="p-desc">Waking up to a blaring alarm spikes cortisol immediately. The Hatch simulates a sunrise 30 minutes before your alarm so your body wakes up naturally. My first hour improved noticeably. Probably the single best thing I've done for my mornings.</p>
-            <span class="p-shop">SHOP ON AMAZON →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/FILTERED-SHOWERHEAD-Pressure-Showerhead-Accessory/dp/B0BM3DXSR3?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/81CwfQrlU7L._AC_SX416_CB1169409_QL70_.jpg" alt="Jolie Filtered Shower Head" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">CLEAN WATER</p>
-            <p class="p-name">Jolie Filtered Shower Head</p>
-            <p class="p-desc">Tap water is full of chlorine, chloramine, and heavy metals — and all of it hits your skin and hair every single shower. The Jolie filters it out. Softer skin, less dry hair. One of the easiest swaps you'll ever make.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Viconor-Therapy-Device-Infrared-Adjustable/dp/B0CHDHBDQJ?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/61pxVaksnoL._AC_UL640_QL65_.jpg" alt="850NM Red Light Therapy Lamp" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">LIGHT THERAPY</p>
-            <p class="p-name">850NM Red Light Therapy Lamp</p>
-            <p class="p-desc">850nm wavelength is the one that actually has research behind it. I use this for muscle recovery and skin — the science is real, not wellness hype. Clinical-level tool at a fraction of the price.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/Kitsch-Massager-Stainless-Massage-Wrinkles/dp/B09RQ9GLDJ?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/51KbgLNXomL._AC_SL1500_.jpg" alt="Kitsch Stainless Steel Gua Sha" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">FACIAL TOOL</p>
-            <p class="p-name">Kitsch Stainless Steel Gua Sha</p>
-            <p class="p-desc">Stainless stays cold way longer than rose quartz or jade. I use this in the morning for a few minutes — lymphatic drainage, less puffiness, better product absorption. Simple habit, real results.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/NuDerma-Clinical-Skin-Therapy-Wand/dp/B086M3XRK1?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/61-M0It+N5L._AC_UL640_QL65_.jpg" alt="Nuderma High Frequency Wand" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">SKIN DEVICE</p>
-            <p class="p-name">Nuderma High Frequency Wand</p>
-            <p class="p-desc">High frequency uses neon and argon gas to kill acne bacteria, stimulate collagen, and improve circulation. Looks weird, works well. Estheticians use the same technology — this one's just affordable.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-        <a class="p-card" href="https://www.amazon.com/ProSource-Acupressure-Pillow-Relief-Relaxation/dp/B00N24PK6A?linkCode=ll2&tag=innatewebstor-20" target="_blank" rel="noopener">
-          <div class="p-img"><img src="https://m.media-amazon.com/images/I/61189KMrJDL._AC_SL1500_.jpg" alt="Acupressure Mat & Pillow" loading="lazy"></div>
-          <div class="p-body">
-            <p class="p-tag">RECOVERY</p>
-            <p class="p-name">Acupressure Mat & Pillow</p>
-            <p class="p-desc">10 minutes on this before bed and your whole body unwinds. Activates your parasympathetic nervous system — actual rest and recovery mode. Better than most stretching for stress and muscle tension.</p>
-            <span class="p-shop">SHOP →</span>
-          </div>
-        </a>
-      </div>
+    <div class="plan hot">
+      <div class="flag">BEST VALUE</div>
+      <h3>Growth</h3>
+      <div class="price">$199<small>/mo</small></div>
+      <p class="sub" style="font-size:13.5px">Turn members into training clients.</p>
+      <ul>
+        <li>Everything in Core</li>
+        <li><b>Trainer referrals</b> — "Book a session" inside every plan</li>
+        <li><b>Warm leads</b> — members opt in, you get their goals</li>
+        <li><b>Owner dashboard</b> — plans, goals, referrals, equipment demand</li>
+        <li><b>Your offers in-app</b> — classes, scans, challenges</li>
+        <li>Priority support · quarterly re-mapping</li>
+      </ul>
+      <a class="btn" href="#contact">Get Growth</a>
+      <div class="note">One PT package a month more than covers it</div>
     </div>
-  </section>
+  </div>
+  <p class="sub" style="text-align:center;margin:26px auto 0">Multi-location? <a href="#contact" style="color:var(--accent)">Talk to us</a> about volume pricing.</p>
+</div></section>
 
-  <!-- HOW WE CURATE -->
-  <section class="how-section" id="how">
-    <div class="section-inner">
-      <p class="section-label">THE PROCESS</p>
-      <h2 class="section-title">HOW I FIND THESE</h2>
-      <div class="divider"></div>
-      <div class="how-grid">
-        <div class="how-text">
-          <p>I spend a lot of money on supplements, skincare, and wellness products — and I got tired of wasting it on things that looked good on the label and did nothing. Or worse, had ingredients that were actively bad for you buried in the fine print.</p>
-          <p>Everything on this site is something I've actually looked into. I check the ingredient list, I look at the research, and I don't recommend things just because they're popular or because the commission is good.</p>
-          <p>If it doesn't pass, it doesn't go up. That's the whole point.</p>
-        </div>
-        <div class="how-steps">
-          <div class="how-step"><span class="step-num">01</span><div class="step-content"><h4>CHECK THE INGREDIENTS</h4><p>Every ingredient looked up. If I can't explain what it's doing in there, that's a problem.</p></div></div>
-          <div class="how-step"><span class="step-num">02</span><div class="step-content"><h4>VERIFY THE LABEL</h4><p>Third-party testing confirmed where it matters. The label has to match what's actually inside.</p></div></div>
-          <div class="how-step"><span class="step-num">03</span><div class="step-content"><h4>CHECK THE DOSING</h4><p>Does the research support the dose? Or is it just a trace amount so they can put the ingredient on the label?</p></div></div>
-          <div class="how-step"><span class="step-num">04</span><div class="step-content"><h4>IT MAKES THE CUT OR IT DOESN'T</h4><p>No exceptions. If it fails any part of this, it doesn't go on the site.</p></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="alt" id="faq"><div class="container">
+  <div class="kicker">FAQ</div>
+  <h2>Questions gym owners ask us.</h2>
+  <div style="margin-top:36px;max-width:760px">
+    <details><summary>Does this replace my personal trainers?</summary><p>No — it feeds them. SmartBell handles the "I just need a basic plan" crowd your trainers never capture anyway, and actively refers members to your PT program when their goals call for coaching. Trainers keep the clients who want hands-on help; everyone else stops wandering.</p></details>
+    <details><summary>What about liability?</summary><p>Every quiz includes an injury screen and a fitness-guidance acknowledgment before a plan is generated. Plans automatically substitute safer alternatives for flagged joints (knees, shoulders, lower back) and carry clear not-medical-advice language. We're happy to align wording with your existing membership waiver.</p></details>
+    <details><summary>How much work is setup for me?</summary><p>About 10 minutes. You complete an equipment checklist or send us photos of your floor and we handle the rest — branding, QR signage files, and your live portal, typically within a week.</p></details>
+    <details><summary>Do members need to download an app?</summary><p>No. It's a website — scan the QR code, take the quiz, get the plan. Members can print it or save it to their phone. No app store, no passwords, no friction.</p></details>
+    <details><summary>What's actually different about the Growth plan?</summary><p>Core helps your members. Growth helps <em>your business</em>: every plan carries a "Book a session" button wired to your trainers, members can opt in to be contacted (so you get a warm list with their goals), your offers — classes, InBody scans, challenges — appear inside the app at the moment members are most motivated, and you get an owner dashboard showing plans created, goal mix, referral clicks, and which equipment members' plans keep asking for. If it converts one member to a training package in a month, it has paid for itself.</p></details>
+    <details><summary>What happens when I buy new equipment?</summary><p>Tell us (or update your checklist) and new exercises using that equipment appear in member plans immediately. We also check in quarterly to keep your equipment profile current.</p></details>
+  </div>
+</div></section>
 
-  <!-- THE STANDARD -->
-  <section class="standard-section" id="standard">
-    <div class="section-inner">
-      <p class="section-label">OUR CRITERIA</p>
-      <h2 class="section-title">THE STANDARD</h2>
-      <div class="divider"></div>
-      <div class="standard-grid">
-        <div class="std-item"><h3>CLEAN INGREDIENTS</h3><p>No artificial dyes, unnecessary fillers, or flow agents. Nothing linked to hormone disruption or inflammation. I check every ingredient — not just the headline ones.</p></div>
-        <div class="std-item"><h3>TRANSPARENT LABELING</h3><p>No proprietary blends. I want to see exactly what's in it and exactly how much. If a brand is hiding behind a "blend," I don't trust them.</p></div>
-        <div class="std-item"><h3>THIRD-PARTY TESTED</h3><p>NSF, Informed Sport, or USP only. I need an independent lab to have confirmed the label actually matches what's inside the bottle.</p></div>
-        <div class="std-item"><h3>EVIDENCE-BASED</h3><p>The ingredient needs actual research behind it, at a dose that does something. Not trend ingredients added for marketing.</p></div>
-        <div class="std-item"><h3>NO GREENWASHING</h3><p>"Natural" and "clean" mean nothing without proof. I look at the actual ingredient list, not the packaging claims.</p></div>
-        <div class="std-item"><h3>REAL EFFICACY</h3><p>Does the mechanism make sense? Is it dosed properly? Does the research support the claim being made? If not, it's out.</p></div>
-      </div>
-      <div class="std-note"><em>If something doesn't pass every single one of these, it doesn't go on this site.</em> Doesn't matter how popular it is, how good the marketing is, or what the commission looks like.</div>
-    </div>
-  </section>
+<section class="bigcta" id="contact"><div class="container">
+  <h2>See it running on <span class="accent">your</span> gym's equipment.</h2>
+  <p class="sub">Book a free 15-minute walkthrough. We'll build a sample plan from your actual floor while you watch.</p>
+  <a class="btn" href="mailto:liamhkelley1706@gmail.com?subject=SmartBell%20demo%20for%20my%20gym">Book a walkthrough</a>
+  <p style="margin-top:18px;font-size:13px;color:var(--muted)">Or try the <a href="/demo/" style="color:var(--accent)">interactive demo</a> right now.</p>
+</div></section>
 
-  <!-- EMAIL -->
-  <section class="email-section" id="email">
-    <div class="section-inner">
-      <p class="section-label">THE CLEAN LIST</p>
-      <h2 class="section-title">GET THE LIST</h2>
-      <div class="divider"></div>
-      <p class="email-desc">Drop your email and I'll send you the exact products I use daily — supplements, skincare, wellness tools — with a quick note on why each one made the cut.</p>
-      <form class="email-form" onsubmit="return false;">
-        <input type="email" placeholder="YOUR EMAIL ADDRESS">
-        <button type="submit">SEND IT</button>
-      </form>
-      <p class="email-note">NO SPAM. UNSUBSCRIBE ANYTIME.</p>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-logo"><span>INNATE</span><span>CURATED</span></div>
-    <ul class="footer-links">
-      <li><a href="#supplements">SUPPLEMENTS</a></li>
-      <li><a href="#skincare">SKINCARE</a></li>
-      <li><a href="#wellness">WELLNESS</a></li>
-      <li><a href="#standard">THE STANDARD</a></li>
-    </ul>
-    <p class="footer-copy">© 2026 INNATE CURATED</p>
-  </footer>
-  <p class="disclaimer">Innate Curated participates in the Amazon Services LLC Associates Program. As an Amazon Associate we earn from qualifying purchases.</p>
+<footer class="site"><div class="container">
+  <div class="brand" style="justify-content:center;margin-bottom:10px"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg></div>SmartBell</div>
+  © 2026 SmartBell · AI workout plans, built from your gym's equipment
+  <div style="margin-top:12px">
+    <a href="/legal/terms.html" style="color:var(--muted);margin:0 8px">Terms</a>
+    <a href="/legal/privacy.html" style="color:var(--muted);margin:0 8px">Privacy</a>
+    <a href="/legal/health-disclaimer.html" style="color:var(--muted);margin:0 8px">Health Disclaimer</a>
+    <a href="/legal/ai-disclosure.html" style="color:var(--muted);margin:0 8px">About the AI</a>
+  </div>
+</div></footer>
 
 </body>
 </html>

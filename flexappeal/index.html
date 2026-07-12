@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Flex Appeal Fitness Center — Your AI Workout Coach</title>
+<style>
+  :root{
+    --accent:#f97316; --accent-dark:#c2410c; --accent2:#2f6fed; --bg:#0c0d10; --card:#16181d;
+    --card2:#1e2127; --text:#f3f4f6; --muted:#9ca3af; --line:#2a2d35; --ok:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+  /* demo bar */
+  .demobar{background:#111827;border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted);flex-shrink:0}
+  .demobar select{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px}
+  .demobar .tag{background:rgba(249,115,22,.15);color:var(--accent);padding:2px 8px;border-radius:99px;font-weight:600}
+  .wrap{max-width:680px;margin:0 auto;width:100%;display:flex;flex-direction:column;flex:1;min-height:0;padding:0 14px}
+  header.gym{display:flex;align-items:center;gap:12px;padding:14px 2px 10px;border-bottom:1px solid var(--line);flex-shrink:0}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;letter-spacing:-.02em;flex-shrink:0}
+  .gname{font-size:18px;font-weight:800;letter-spacing:-.02em}
+  .gtag{font-size:12px;color:var(--muted)}
+  .powered{margin-left:auto;font-size:11px;color:var(--muted);text-align:right}
+  .powered b{color:var(--accent)}
+  /* chat */
+  .chat{flex:1;overflow-y:auto;padding:18px 2px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+  .msg{display:flex;gap:10px;max-width:88%;animation:pop .18s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.bot{align-self:flex-start}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .avatar{width:30px;height:30px;border-radius:9px;background:var(--accent2);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+  .bubble{background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:11px 14px;font-size:14.5px;line-height:1.55}
+  .msg.user .bubble{background:var(--accent);border-color:var(--accent);color:#fff;border-radius:14px 14px 4px 14px}
+  .msg.wide{max-width:100%;width:100%}
+  .msg.wide .bubble{width:100%}
+  .bubble b{color:var(--text)}
+  .msg.user .bubble b{color:#fff}
+  .typing{display:inline-flex;gap:4px;padding:4px 2px}
+  .typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  /* quick replies + input */
+  .composer{flex-shrink:0;padding:10px 2px 12px;border-top:1px solid var(--line);background:var(--bg)}
+  .replies{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
+  .qr{background:var(--card2);border:1.5px solid var(--line);color:var(--text);border-radius:99px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:border-color .15s,transform .05s}
+  .qr:hover{border-color:var(--accent)}
+  .qr:active{transform:scale(.97)}
+  .qr.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .inputrow{display:flex;gap:8px}
+  .inputrow input{flex:1;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);font-size:16px;outline:none;min-width:0}
+  .inputrow input:focus{border-color:var(--accent)}
+  .send{background:var(--accent);border:none;border-radius:12px;width:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+  .send svg{width:20px;height:20px}
+  .send:disabled{opacity:.4;cursor:not-allowed}
+  .disclaimer{font-size:10.5px;color:#6b7280;text-align:center;padding-top:8px;line-height:1.45}
+  .disclaimer a{color:#9ca3af;text-decoration:underline}
+  /* plan card inside chat */
+  .plan-head{text-align:center;margin:4px 0 14px}
+  .plan-head .badge{display:inline-block;background:rgba(34,197,94,.12);color:var(--ok);font-size:11px;font-weight:700;padding:3px 11px;border-radius:99px;margin-bottom:8px}
+  .plan-head h1{font-size:20px;letter-spacing:-.02em}
+  .plan-head .sub{color:var(--muted);font-size:13px}
+  .summary{background:var(--card2);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 14px;font-size:13px;line-height:1.6;color:#d1d5db;margin-bottom:14px}
+  .day{background:var(--card2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .day-h{padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;user-select:none}
+  .day-h .num{background:var(--accent2);color:#fff;font-weight:800;font-size:12px;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .day-h .t{font-weight:700;font-size:14px}
+  .day-h .s{font-size:11.5px;color:var(--muted)}
+  .day-h .chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+  .day.open .chev{transform:rotate(180deg)}
+  .day-b{display:none;border-top:1px solid var(--line)}
+  .day.open .day-b{display:block}
+  .ex{padding:11px 15px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+  .ex:last-child{border-bottom:none}
+  .ex .i{color:var(--muted);font-size:11px;width:14px;flex-shrink:0}
+  .ex .n{font-size:13.5px;font-weight:600}
+  .ex .eq{font-size:11px;color:var(--muted);margin-top:2px}
+  .ex .last{color:var(--ok);font-weight:600}
+  .exmain{cursor:pointer}
+  #exModal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}
+  #exModal.open{display:flex}
+  .exbox{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:22px}
+  .exbox h3{font-size:17px;margin-bottom:5px}
+  .exbox .m{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+  .exbox p{font-size:14px;color:#d1d5db;line-height:1.6;margin-bottom:16px}
+  .exbox .lastline{font-size:13px;color:var(--ok);margin-bottom:12px;font-weight:600}
+  .exbox .acts{display:flex;gap:10px}
+  .exbox .acts a,.exbox .acts button{flex:1;text-align:center;text-decoration:none;border-radius:11px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:var(--text)}
+  .exbox .acts a{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ex .sr{margin-left:auto;font-size:12.5px;color:var(--accent);font-weight:700;white-space:nowrap;text-align:right}
+  .ex .rest{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+  .note{padding:10px 15px;font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.02)}
+  .prognote{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;font-size:12.5px;line-height:1.65;color:#d1d5db}
+  .prognote b{color:var(--text)}
+  .upsell{background:linear-gradient(135deg,rgba(249,115,22,.14),rgba(47,111,237,.08));border:1px solid rgba(249,115,22,.4);border-radius:12px;padding:14px;margin-top:12px;font-size:12.5px;line-height:1.6;color:#d1d5db}
+  .upsell b{color:var(--text)}
+  .gymfooter{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:11px;color:var(--muted);line-height:1.7}
+  .gymfooter b{color:var(--text)}
+  .promo{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;display:flex;gap:12px;align-items:flex-start}
+  .promo .body{flex:1}
+  .promo h4{font-size:13.5px;margin-bottom:3px}
+  .promo p{font-size:12px;color:var(--muted);line-height:1.55}
+  .promo .tag{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-top:6px;display:block}
+  .cta{display:block;width:100%;text-align:center;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;margin-top:14px;cursor:pointer;text-decoration:none}
+  .cta.sub{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}
+  .lead{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+  .lead p{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:10px}
+  .lead .row{display:flex;gap:8px}
+  .lead input{flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font-size:16px;outline:none;min-width:0}
+  .lead input:focus{border-color:var(--accent)}
+  .lead button{background:var(--accent);border:none;border-radius:10px;padding:11px 16px;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  .lead label{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5;cursor:pointer}
+  .lead label input{flex:0 0 auto;width:16px;height:16px;accent-color:var(--accent)}
+  .lead .ok{color:var(--ok);font-size:13px;font-weight:600}
+  /* quiz view */
+  #quizView{display:flex;flex-direction:column;flex:1;min-height:0}
+  /* dashboard */
+  .dash{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 2px calc(100px + env(safe-area-inset-bottom));display:none}
+  .dashhead{text-align:center;margin:6px 0 16px}
+  .dashhead .badge{display:inline-block;background:rgba(34,197,94,.12);color:var(--ok);font-size:11px;font-weight:700;padding:3px 11px;border-radius:99px;margin-bottom:8px}
+  .dashhead h1{font-size:22px;letter-spacing:-.02em;margin-bottom:10px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .chip2{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--muted);font-weight:600}
+  .ctxline{font-size:11px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.5}
+  .exmain{flex:1;min-width:0}
+  .swap{background:transparent;border:1.5px solid var(--line);border-radius:9px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);flex-shrink:0;margin-left:4px;transition:transform .2s,color .15s,border-color .15s}
+  .swap svg{width:16px;height:16px}
+  .swap:active{transform:rotate(180deg) scale(.92);color:var(--accent);border-color:var(--accent)}
+  .dashactions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .dashactions .btn{flex:1;min-width:140px}
+  /* floating coach */
+  .fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--accent);border:none;display:none;align-items:center;justify-content:center;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:60}
+  .fab svg{width:26px;height:26px}
+  .fab .dot{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#ef4444;border:2px solid var(--bg)}
+  #dock{position:fixed;left:0;right:0;bottom:0;height:78dvh;background:var(--bg);border:1px solid var(--line);border-bottom:none;border-radius:18px 18px 0 0;display:flex;flex-direction:column;z-index:70;transform:translateY(110%);transition:transform .28s ease;box-shadow:0 -8px 40px rgba(0,0,0,.5)}
+  #dock.open{transform:none}
+  .dock-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);flex-shrink:0}
+  .dock-h .avatar{width:34px;height:34px;font-size:12px;margin-top:0}
+  .dock-h b{font-size:15px}
+  .dock-sub{font-size:11.5px;color:var(--muted)}
+  .dock-close{margin-left:auto;background:var(--card2);border:1px solid var(--line);border-radius:9px;width:32px;height:32px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .dock-close svg{width:15px;height:15px}
+  .dockchat{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .dockcomposer{flex-shrink:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  @media(min-width:900px){
+    .wrap{max-width:760px}
+    #dock{left:auto;right:20px;bottom:20px;width:380px;height:min(620px,calc(100dvh - 40px));border-radius:18px;border-bottom:1px solid var(--line);transform:translateY(14px);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s}
+    #dock.open{transform:none;opacity:1;pointer-events:auto}
+    .dockcomposer{padding-bottom:12px}
+  }
+  #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  *{-webkit-tap-highlight-color:transparent}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .day-h:focus-visible,.qr:focus-visible,.swap:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
+  @media print{
+    .demobar,header.gym,#quizView,.fab,#dock,#toast,.dashactions,.swap{display:none!important}
+    body{background:#fff;color:#000}
+    .dash{display:block!important;overflow:visible;padding:0}
+    .day,.prognote,.summary{background:#fff!important;border-color:#ddd;color:#000}
+    .day-b{display:block!important}
+    .summary{background:#f5f5f5;color:#333}
+    .ex .n,.day-h .t,.dashhead h1,.prognote b{color:#000}
+    .chip2{border:1px solid #ccc;color:#333}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="gym">
+    <div class="logo" id="gymLogo">FA</div>
+    <div>
+      <div class="gname" id="gymName">Flex Appeal</div>
+      <div class="gtag">Fitness Center · Damonte Ranch · Open 24/7</div>
+    </div>
+    <div class="powered">powered by<br><b>SmartBell</b></div>
+  </header>
+  <div id="quizView">
+    <div class="chat" id="chat" role="log" aria-live="polite" aria-atomic="false" aria-label="Conversation with your AI workout coach"></div>
+    <div class="composer">
+      <div class="replies" id="replies"></div>
+      <div class="inputrow">
+        <label for="msgIn" class="sr-only">Type your message to the coach</label>
+      <input type="text" id="msgIn" placeholder="Type a message…" autocomplete="off" aria-label="Type your message to the coach">
+        <button class="send" id="sendBtn" title="Send" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+      </div>
+      <p class="disclaimer">General fitness guidance, not medical advice. Consult a physician before starting any exercise program. In an emergency, call 911. <a href="/legal/health-disclaimer.html" target="_blank" rel="noopener">Health disclaimer</a> · <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="/legal/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/legal/ai-disclosure.html" target="_blank" rel="noopener">About the AI</a></p>
+    </div>
+  </div>
+  <div class="dash" id="dash"></div>
+</div>
+
+<button class="fab" id="chatFab" onclick="toggleDock()" aria-label="Open your AI coach chat" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <span class="dot" id="fabDot" style="display:none"></span>
+</button>
+
+<div id="dock" role="dialog" aria-label="AI coach chat" aria-modal="false">
+  <div class="dock-h">
+    <span id="dockAvatar" class="avatar">FA</span>
+    <div><b>Your Coach</b><div class="dock-sub">Ask me anything about your plan</div></div>
+    <button class="dock-close" onclick="toggleDock()" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
+  <div class="dockchat" id="dockChat" role="log" aria-live="polite" aria-label="Coach conversation"></div>
+  <div class="dockcomposer">
+    <div class="replies" id="dockReplies"></div>
+    <div class="inputrow">
+      <label for="dockIn" class="sr-only">Message your coach</label>
+      <input type="text" id="dockIn" placeholder="Message your coach…" autocomplete="off" aria-label="Message your coach">
+      <button class="send" id="dockSend" title="Send" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="exModal" role="dialog" aria-modal="true" aria-label="Exercise details" onclick="if(event.target===this)closeEx()">
+  <div class="exbox">
+    <h3 id="exName"></h3>
+    <div class="m" id="exEq"></div>
+    <div class="lastline" id="exLast" style="display:none"></div>
+    <p id="exCue"></p>
+    <div class="acts">
+      <a id="exVideo" href="#" target="_blank" rel="noopener">Watch a demo</a>
+      <button onclick="closeEx()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PURE ENGINE (no DOM) ===================== -->
+<script id="engine">
+const GYMS = {
+  flexappeal: {
+    name: "Flex Appeal Fitness Center", shortName: "Flex Appeal", logo: "FA", accent: "#f97316", accentDark: "#c2410c",
+    city: "Reno, NV",
+    address: "1101 Steamboat Pkwy, STE 350, Reno, NV 89521",
+    phone: "775.852.FLEX",
+    hours: "Open 24/7 for members. Staffed hours: Mon-Fri 7am-5pm, Sat 7am-1pm.",
+
+    // ===== SmartBell tier =====
+    // "core"   ($99/mo): branded coach, plans, dashboard, QR kit
+    // "growth" ($199/mo): + trainer referrals, lead capture, promo cards, owner dashboard
+    tier: "growth",
+    features: {
+      trainerReferral: true,   // "Book a session" CTA wired to the gym
+      leadCapture: true,       // opt-in email at plan delivery
+      promoCards: true,        // gym-controlled offers inside the app
+      ownerDashboard: true     // usage + referral analytics
+    },
+    booking: {
+      label: "Book a session with a Flex Appeal trainer",
+      url: "https://flexappealreno.com/reno-personal-trainers/",
+      desk: "Or just ask at the front desk during staffed hours."
+    },
+    promos: [
+      {id:"inbody", title:"InBody 270 body scan", body:"The only InBody 270 in South Reno. Get a baseline scan, re-scan in 4 weeks, and see exactly what's changing.", cta:"Ask the front desk", goals:["fatloss","muscle","general"]},
+      {id:"classes", title:"Free group classes", body:"Yoga and functional fitness are included with your membership — perfect on your rest days.", cta:"Grab the schedule", goals:["general","mobility","endurance","athletic"]},
+      {id:"chiro", title:"Chiropractic & massage", body:"In-house care during business hours — great when training leaves you tight.", cta:"Book at the desk", goals:["mobility","strength","muscle","fatloss","general","athletic","endurance"]}
+    ],
+    // Confirmed: Hammer Strength machines (all basics), cables, racks, free weights. TODO: verify cardio + kettlebells on visit.
+    equipment: ["barbell","rack","bench","dumbbell","cable","latpulldown","legpress","legcurl","legext","chestpress","shoulderpress","rowmachine","treadmill","rower","bike","pullupbar","kettlebell"],
+    upsells: {
+      fatloss: "One more thing: Flex Appeal has the <b>only InBody 270 body-composition scanner in South Reno</b>. Get a baseline scan at the front desk, re-scan in 4 weeks, and watch your progress in numbers the scale can't show.",
+      muscle: "One more thing: your first weeks set your technique habits. A session with a <b>Flex Appeal certified personal trainer</b> will lock in your form — better form means faster growth.",
+      strength: "One more thing: squats and deadlifts respond fastest to good coaching. A <b>Flex Appeal trainer</b> can check your form and set your starting weights in one session — ask at the front desk.",
+      general: "One more thing: your membership includes <b>FREE group classes</b> — yoga and functional fitness slot perfectly into your rest days. Grab the schedule at the front desk.",
+      mobility: "One more thing: Flex Appeal's <b>FREE yoga classes</b> are tailor-made for this goal — they'll build your flexibility far faster than stretching alone. Schedule's at the front desk.",
+      athletic: "One more thing: Flex Appeal's <b>certified trainers</b> can layer sport-specific work onto this plan — speed, agility, power. Ask at the front desk about a session.",
+      endurance: "One more thing: pair this plan with Flex Appeal's <b>FREE functional fitness classes</b> — built for conditioning and included with your membership."
+    }
+  }
+};
+
+// Muscle REGION / HEAD map — prevents stacking two exercises that hit the same region.
+// Same muscle + different region = complementary (flat press + low-to-high fly).
+// Same muscle + same region = redundant (flat bench + pec deck) -> avoided.
+const EX_REGION = {
+  // chest
+  "Barbell Bench Press":"chest-mid", "Dumbbell Bench Press":"chest-mid", "Machine Chest Press":"chest-mid",
+  "Push-Up":"chest-mid", "Banded Chest Press":"chest-mid", "Cable Fly":"chest-mid", "Dumbbell Fly":"chest-mid",
+  "Incline Dumbbell Press":"chest-upper", "Low-to-High Cable Fly":"chest-upper", "Incline Dumbbell Fly":"chest-upper",
+  "High-to-Low Cable Fly":"chest-lower",
+  // back
+  "Lat Pulldown":"back-lats", "Pull-Up":"back-lats", "Chin-Up":"back-lats",
+  "Seated Cable Row":"back-mid", "Machine Row":"back-mid", "One-Arm Dumbbell Row":"back-mid",
+  "Chest-Supported Dumbbell Row":"back-mid", "Barbell Row":"back-mid",
+  "Deadlift":"back-posterior-chain", "Band Pull-Apart":"back-upper",
+  // shoulders
+  "Seated Dumbbell Shoulder Press":"delt-front", "Overhead Barbell Press":"delt-front", "Machine Shoulder Press":"delt-front",
+  "Dumbbell Lateral Raise":"delt-side", "Band Lateral Raise":"delt-side", "Cable Lateral Raise":"delt-side",
+  "Cable Face Pull":"delt-rear", "Rear-Delt Dumbbell Fly":"delt-rear",
+  // quads
+  "Barbell Back Squat":"quad-compound", "Goblet Squat":"quad-compound", "Leg Press":"quad-compound", "Bodyweight Squat":"quad-compound",
+  "Dumbbell Walking Lunge":"quad-unilateral", "Dumbbell Split Squat":"quad-unilateral", "Dumbbell Step-Up":"quad-unilateral",
+  "Leg Extension":"quad-isolation",
+  // hamstrings / glutes
+  "Romanian Deadlift":"ham-hinge", "Dumbbell Romanian Deadlift":"ham-hinge", "Kettlebell Swing":"ham-hinge", "Cable Pull-Through":"ham-hinge",
+  "Barbell Hip Thrust":"glute-bridge", "Glute Bridge":"glute-bridge",
+  "Lying Leg Curl":"ham-knee-flexion",
+  // arms
+  "Dumbbell Curl":"bicep-standing", "Barbell Curl":"bicep-standing", "Cable Curl":"bicep-standing", "Band Curl":"bicep-standing",
+  "Hammer Curl":"bicep-brachialis", "Incline Dumbbell Curl":"bicep-long-head", "Preacher Curl":"bicep-short-head",
+  "Cable Triceps Pushdown":"tricep-lateral", "Band Triceps Pushdown":"tricep-lateral",
+  "Overhead Dumbbell Extension":"tricep-long-head", "Skull Crusher":"tricep-long-head",
+  "Close-Grip Push-Up":"tricep-compound", "Bench Dip":"tricep-compound",
+  // core
+  "Plank":"core-anti-extension", "Dead Bug":"core-anti-extension", "Side Plank":"core-anti-lateral",
+  "Hanging Knee Raise":"core-flexion", "Cable Crunch":"core-flexion"
+};
+const regionOf = n => EX_REGION[n] || n;
+
+// Exercises that load the muscle in a deep stretch (long muscle length).
+// Evidence favors long-length training and lengthened partials for hypertrophy
+// (Wolf 2025; Kassiano 2023; Pedrosa 2022) — so these are preferred where equal.
+const STRETCH_BIASED = new Set([
+  "Incline Dumbbell Press","Incline Dumbbell Fly","Low-to-High Cable Fly","Dumbbell Fly","Cable Fly",
+  "Romanian Deadlift","Dumbbell Romanian Deadlift","Lying Leg Curl","Cable Pull-Through",
+  "Dumbbell Split Squat","Dumbbell Walking Lunge","Barbell Back Squat","Leg Press","Goblet Squat",
+  "Incline Dumbbell Curl","Preacher Curl","Overhead Dumbbell Extension","Skull Crusher",
+  "One-Arm Dumbbell Row","Chest-Supported Dumbbell Row","Lat Pulldown","Pull-Up","Chin-Up","Seated Cable Row",
+  "Dumbbell Lateral Raise","Cable Lateral Raise","Rear-Delt Dumbbell Fly","Hanging Knee Raise"
+]);
+
+const EQ_LABEL = {barbell:"Barbell",rack:"Squat rack",bench:"Bench",dumbbell:"Dumbbells",cable:"Cable machine",latpulldown:"Lat pulldown",legpress:"Hammer Strength leg press",legcurl:"Hammer Strength leg curl",legext:"Hammer Strength leg extension",chestpress:"Hammer Strength chest press",shoulderpress:"Hammer Strength shoulder press",rowmachine:"Hammer Strength iso-lateral row",treadmill:"Treadmill",rower:"Rower",bike:"Bike",pullupbar:"Pull-up bar",kettlebell:"Kettlebells",bands:"Resistance bands"};
+
+const INJ_LABEL = {knee:"knees",shoulder:"shoulders",back:"lower back",hip:"hips",wrist:"wrists",elbow:"elbows",ankle:"ankles",neck:"neck"};
+
+// m: muscle | t: c=compound i=isolation | eq: required equipment | avoid: injury flags | lvl: 0=any 1=intermediate+ | cue: form coaching
+const EXERCISES = [
+  {n:"Barbell Bench Press", m:"chest", t:"c", eq:["barbell","bench"], avoid:["shoulder"], pri:10, cue:"Shoulder blades pinched, feet planted. Lower the bar to mid-chest with control, then press straight up."},
+  {n:"Dumbbell Bench Press", m:"chest", t:"c", eq:["dumbbell","bench"], avoid:["shoulder"], pri:9, cue:"Press the dumbbells from chest level to lockout. Lower slowly with elbows about 45° from your body."},
+  {n:"Incline Dumbbell Press", m:"chest", t:"c", eq:["dumbbell","bench"], avoid:["shoulder"], pri:8, cue:"Set the bench to 30–45°. Press up and slightly back; don't let the dumbbells drift outward."},
+  {n:"Machine Chest Press", m:"chest", t:"c", eq:["chestpress"], avoid:[], pri:7, cue:"Adjust the seat so the handles sit at mid-chest. Press smoothly and avoid slamming the stack."},
+  {n:"Push-Up", m:"chest", t:"c", eq:[], avoid:["wrist"], pri:6, cue:"Body in a straight line, hands under shoulders. Chest to just above the floor, then press up."},
+  {n:"Banded Chest Press", m:"chest", t:"c", eq:["bands"], avoid:[], pri:5, cue:"Anchor the band behind you at chest height and press both handles forward to full extension."},
+  {n:"Cable Fly", m:"chest", t:"i", eq:["cable"], avoid:[], pri:8, cue:"Slight bend in the elbows, bring the handles together in a hugging arc and squeeze your chest."},
+  {n:"Low-to-High Cable Fly", m:"chest", t:"i", eq:["cable"], avoid:[], pri:8, cue:"Set the pulleys low. Sweep your hands up and together toward your collarbone — this targets the upper chest the flat press misses."},
+  {n:"High-to-Low Cable Fly", m:"chest", t:"i", eq:["cable"], avoid:[], pri:6, cue:"Pulleys set high. Sweep down and together toward your waistline for the lower chest fibers."},
+  {n:"Incline Dumbbell Fly", m:"chest", t:"i", eq:["dumbbell","bench"], avoid:["shoulder"], pri:7, cue:"Bench at 30°. Wide arc with soft elbows — upper-chest focused."},
+  {n:"Dumbbell Fly", m:"chest", t:"i", eq:["dumbbell","bench"], avoid:["shoulder"], pri:7, cue:"Light weight, wide arc, slight elbow bend. Stop at a comfortable chest stretch, then bring them together."},
+  {n:"Lat Pulldown", m:"back", t:"c", eq:["latpulldown"], avoid:[], pri:9, cue:"Grip a bit wider than shoulders and pull the bar to your upper chest, elbows down and back."},
+  {n:"Pull-Up", m:"back", t:"c", eq:["pullupbar"], avoid:["elbow"], lvl:1, pri:9, cue:"From a full hang, pull your chin over the bar and lower with control. Use a band for assistance if needed."},
+  {n:"Seated Cable Row", m:"back", t:"c", eq:["cable"], avoid:[], pri:8, cue:"Sit tall, pull the handle to your stomach and squeeze your shoulder blades. Resist on the way back."},
+  {n:"Machine Row", m:"back", t:"c", eq:["rowmachine"], avoid:[], pri:8, cue:"Chest on the pad, pull the handles back squeezing your shoulder blades. Slow return."},
+  {n:"One-Arm Dumbbell Row", m:"back", t:"c", eq:["dumbbell","bench"], avoid:[], pri:8, cue:"One knee and hand on the bench, back flat. Pull the dumbbell to your hip, not your armpit."},
+  {n:"Chest-Supported Dumbbell Row", m:"back", t:"c", eq:["dumbbell","bench"], avoid:[], pri:7, cue:"Lie chest-down on an incline bench and row both dumbbells to your ribs. Very lower-back friendly."},
+  {n:"Barbell Row", m:"back", t:"c", eq:["barbell"], avoid:["back"], lvl:1, pri:8, cue:"Hinge to about 45° with a flat back and pull the bar to your lower ribs. No jerking."},
+  {n:"Deadlift", m:"back", t:"c", eq:["barbell"], avoid:["back"], lvl:1, pri:10, cue:"Bar over mid-foot, flat back, big brace. Push the floor away and stand tall. Worth getting form-checked."},
+  {n:"Band Pull-Apart", m:"back", t:"i", eq:["bands"], avoid:[], pri:5, cue:"Arms straight in front, pull the band apart until it touches your chest. Great for posture."},
+  {n:"Seated Dumbbell Shoulder Press", m:"shoulders", t:"c", eq:["dumbbell","bench"], avoid:["shoulder"], pri:9, cue:"Back against the pad, press the dumbbells overhead without arching. Lower to about ear level."},
+  {n:"Machine Shoulder Press", m:"shoulders", t:"c", eq:["shoulderpress"], avoid:["shoulder"], pri:8, cue:"Adjust the seat so the handles sit at shoulder height, then press up smoothly without locking out hard."},
+  {n:"Overhead Barbell Press", m:"shoulders", t:"c", eq:["barbell","rack"], avoid:["shoulder","neck"], lvl:1, pri:9, cue:"Squeeze your glutes, brace, and press the bar overhead and slightly back. No leg drive."},
+  {n:"Dumbbell Lateral Raise", m:"shoulders", t:"i", eq:["dumbbell"], avoid:[], pri:8, cue:"Go light. Raise your arms out to shoulder height with a slight elbow bend — no swinging."},
+  {n:"Band Lateral Raise", m:"shoulders", t:"i", eq:["bands"], avoid:[], pri:6, cue:"Stand on the band and raise your arms out to shoulder height with control."},
+  {n:"Cable Face Pull", m:"shoulders", t:"i", eq:["cable"], avoid:[], pri:7, cue:"Rope at face height. Pull toward your eyes with elbows high and squeeze your rear delts."},
+  {n:"Cable Lateral Raise", m:"shoulders", t:"i", eq:["cable"], avoid:[], pri:7, cue:"Cable set low, raise out to the side with constant tension on the side delt."},
+  {n:"Incline Dumbbell Curl", m:"biceps", t:"i", eq:["dumbbell","bench"], avoid:[], pri:7, cue:"Lie back on an incline bench, arms hanging behind you — this stretches the long head the standing curl doesn't."},
+  {n:"Preacher Curl", m:"biceps", t:"i", eq:["dumbbell","bench"], avoid:[], pri:6, cue:"Upper arms braced on the pad. Short-head focused; strict, no swing."},
+  {n:"Rear-Delt Dumbbell Fly", m:"shoulders", t:"i", eq:["dumbbell"], avoid:[], pri:6, cue:"Hinge forward and raise the dumbbells out to the sides, thumbs pointing slightly down."},
+  {n:"Barbell Back Squat", m:"quads", t:"c", eq:["barbell","rack"], avoid:["knee","back","neck"], lvl:1, pri:10, cue:"Bar on your upper back, brace hard, sit down to at least parallel and drive up. Set the rack safeties."},
+  {n:"Goblet Squat", m:"quads", t:"c", eq:["dumbbell"], avoid:["knee"], pri:8, cue:"Hold one dumbbell at your chest and squat down between your heels, chest tall."},
+  {n:"Leg Press", m:"quads", t:"c", eq:["legpress"], avoid:["knee"], pri:9, cue:"Feet shoulder-width on the platform. Lower to about 90° and press without locking your knees hard."},
+  {n:"Dumbbell Walking Lunge", m:"quads", t:"c", eq:["dumbbell"], avoid:["knee","hip","ankle"], pri:7, cue:"Long steps, back knee toward the floor, torso upright. Alternate legs as you walk."},
+  {n:"Dumbbell Split Squat", m:"quads", t:"c", eq:["dumbbell"], avoid:["knee","hip"], pri:7, cue:"One foot forward, one back. Drop straight down and drive through the front heel."},
+  {n:"Dumbbell Step-Up", m:"quads", t:"c", eq:["dumbbell","bench"], avoid:["knee","ankle"], pri:6, cue:"Step fully onto the bench, drive through the top heel, and control the way down."},
+  {n:"Bodyweight Squat", m:"quads", t:"c", eq:[], avoid:["knee"], pri:4, cue:"Feet shoulder-width, sit back and down with your chest up and whole foot on the floor."},
+  {n:"Leg Extension", m:"quads", t:"i", eq:["legext"], avoid:["knee"], pri:7, cue:"Pad on your shins, extend to straight, pause a beat, and lower slowly."},
+  {n:"Romanian Deadlift", m:"hams", t:"c", eq:["barbell"], avoid:["back"], lvl:1, pri:9, cue:"Soft knees, push your hips back with the bar close to your legs until you feel a hamstring stretch."},
+  {n:"Dumbbell Romanian Deadlift", m:"hams", t:"c", eq:["dumbbell"], avoid:["back"], pri:8, cue:"Hips back, flat back, dumbbells sliding down your thighs. Stand by squeezing your glutes."},
+  {n:"Barbell Hip Thrust", m:"hams", t:"c", eq:["barbell","bench"], avoid:[], pri:8, cue:"Upper back on the bench, bar over your hips. Drive to full lockout and squeeze your glutes."},
+  {n:"Kettlebell Swing", m:"hams", t:"c", eq:["kettlebell"], avoid:["back","hip"], pri:7, cue:"It's a hip hinge, not a squat. Snap your hips forward — your arms just guide the bell."},
+  {n:"Lying Leg Curl", m:"hams", t:"i", eq:["legcurl"], avoid:[], pri:8, cue:"Pad just above your heels. Curl toward your glutes and lower slowly."},
+  {n:"Cable Pull-Through", m:"hams", t:"c", eq:["cable"], avoid:["back"], pri:6, cue:"Face away from the cable, hinge at the hips, then snap them forward. Glutes do the work."},
+  {n:"Glute Bridge", m:"hams", t:"i", eq:[], avoid:[], pri:5, cue:"On your back with feet planted, drive your hips up and squeeze hard at the top."},
+  {n:"Dumbbell Curl", m:"biceps", t:"i", eq:["dumbbell"], avoid:[], pri:8, cue:"Elbows pinned to your sides. Curl up, lower slow, no swinging."},
+  {n:"Hammer Curl", m:"biceps", t:"i", eq:["dumbbell"], avoid:[], pri:7, cue:"Palms facing each other. Curl and control the way down — great for forearms too."},
+  {n:"Barbell Curl", m:"biceps", t:"i", eq:["barbell"], avoid:[], pri:8, cue:"Shoulder-width grip, strict form, squeeze at the top."},
+  {n:"Cable Curl", m:"biceps", t:"i", eq:["cable"], avoid:[], pri:7, cue:"Constant tension — curl smoothly and don't let the stack slam between reps."},
+  {n:"Band Curl", m:"biceps", t:"i", eq:["bands"], avoid:[], pri:5, cue:"Stand on the band, curl both hands up, and fight the band on the way down."},
+  {n:"Chin-Up", m:"biceps", t:"c", eq:["pullupbar"], avoid:["elbow"], lvl:1, pri:8, cue:"Underhand grip, pull your chin over the bar. Biceps and back working together."},
+  {n:"Cable Triceps Pushdown", m:"triceps", t:"i", eq:["cable"], avoid:[], pri:8, cue:"Elbows pinned to your sides. Press down to lockout and control the way up."},
+  {n:"Overhead Dumbbell Extension", m:"triceps", t:"i", eq:["dumbbell"], avoid:["shoulder","elbow"], pri:7, cue:"Both hands under one dumbbell overhead. Bend and extend only at the elbows."},
+  {n:"Skull Crusher", m:"triceps", t:"i", eq:["barbell","bench"], avoid:["elbow"], lvl:1, pri:7, cue:"Lower the bar toward your forehead with elbows fixed, then extend back up."},
+  {n:"Band Triceps Pushdown", m:"triceps", t:"i", eq:["bands"], avoid:[], pri:5, cue:"Anchor the band high, pin your elbows, and press down to lockout."},
+  {n:"Close-Grip Push-Up", m:"triceps", t:"i", eq:[], avoid:["wrist"], pri:5, cue:"Hands narrow, elbows brushing your ribs as you lower. Push back up to full lockout."},
+  {n:"Bench Dip", m:"triceps", t:"i", eq:["bench"], avoid:["shoulder","wrist","elbow"], pri:6, cue:"Hands on the bench behind you. Lower until elbows hit about 90°, then press up."},
+  {n:"Plank", m:"core", t:"i", eq:[], avoid:[], pri:7, cue:"Forearms down, body in a straight line. Squeeze your glutes and abs — don't let the hips sag."},
+  {n:"Dead Bug", m:"core", t:"i", eq:[], avoid:[], pri:6, cue:"On your back, lower opposite arm and leg without letting your lower back arch off the floor."},
+  {n:"Side Plank", m:"core", t:"i", eq:[], avoid:[], pri:6, cue:"Elbow under your shoulder, hips high, straight line from head to feet."},
+  {n:"Hanging Knee Raise", m:"core", t:"i", eq:["pullupbar"], avoid:[], lvl:1, pri:7, cue:"Hang from the bar and lift your knees to hip height with control. No swinging."},
+  {n:"Cable Crunch", m:"core", t:"i", eq:["cable"], avoid:[], pri:6, cue:"Kneel with the rope behind your head and crunch your ribs toward your hips."},
+  {n:"Treadmill Intervals (1 min fast / 1 min walk)", m:"cardio", t:"x", eq:["treadmill"], avoid:["knee","ankle"], pri:8, cue:"Alternate 1 minute at a hard pace with 1 minute walking. Hard should feel like an 8 out of 10."},
+  {n:"Rower Intervals (30s hard / 30s easy)", m:"cardio", t:"x", eq:["rower"], avoid:[], pri:8, cue:"Drive with your legs first, then lean, then pull. 30 seconds hard, 30 easy."},
+  {n:"Bike Intervals (30s hard / 60s easy)", m:"cardio", t:"x", eq:["bike"], avoid:[], pri:7, cue:"30 seconds at high resistance and effort, 60 seconds easy spinning."},
+  {n:"Incline Treadmill Walk", m:"cardio", t:"x", eq:["treadmill"], avoid:[], pri:6, cue:"Set a steep incline at a brisk walking pace. Don't hold the rails."},
+  {n:"Kettlebell Swing EMOM (10 reps/min)", m:"cardio", t:"x", eq:["kettlebell"], avoid:["back","hip"], pri:6, cue:"On each minute, do 10 crisp swings, then rest until the next minute starts."}
+];
+
+// Schemes aligned to smartbell-evidence-rules.json v1.0 (Pelland 2025; Schoenfeld 2017; Robinson 2024; Grgic 2018)
+const GOALS = {
+  muscle:  {label:"Build muscle",   c:{sets:4,reps:"6–10", rest:"2–3m"}, i:{sets:3,reps:"8–12", rest:"60–90s"}, cardio:false, rir:"1–2"},
+  strength:{label:"Get stronger",   c:{sets:4,reps:"4–6",  rest:"3–5m"}, i:{sets:3,reps:"6–10", rest:"90s"},    cardio:false, rir:"2–4"},
+  fatloss: {label:"Lose fat",       c:{sets:3,reps:"10–12",rest:"90s"},  i:{sets:3,reps:"12–15",rest:"30–60s"}, cardio:true,  rir:"1–3"},
+  general: {label:"General fitness",c:{sets:3,reps:"10–12",rest:"90s"},  i:{sets:3,reps:"12",   rest:"60s"},    cardio:true,  rir:"2–3"},
+  mobility:{label:"Mobility & flexibility", c:{sets:3,reps:"10–15",rest:"60s"}, i:{sets:2,reps:"12–15",rest:"30–60s"}, cardio:false, mob:true, rir:"2–3"},
+  athletic:{label:"Athletic performance",   c:{sets:4,reps:"6–8", rest:"2–3m"}, i:{sets:3,reps:"8–10",rest:"60s"},     cardio:true,  rir:"1–3"},
+  endurance:{label:"Muscular endurance",    c:{sets:3,reps:"15–20",rest:"30–60s"}, i:{sets:2,reps:"15–25",rest:"30s"}, cardio:true,  rir:"1–3"}
+};
+
+const TEMPLATES = {
+  full:  {title:"Full Body",   slots:[["quads","c"],["chest","c"],["back","c"],["hams","c"],["shoulders","i"],["core","i"],["biceps","i"]]},
+  upper: {title:"Upper Body",  slots:[["chest","c"],["back","c"],["shoulders","i"],["biceps","i"],["triceps","i"],["chest","i"],["back","i"],["core","i"]]},
+  lower: {title:"Lower Body",  slots:[["quads","c"],["hams","c"],["quads","i"],["hams","i"],["core","i"],["quads","c"],["core","i"]]},
+  push:  {title:"Push (Chest/Shoulders/Triceps)", slots:[["chest","c"],["chest","i"],["shoulders","i"],["triceps","i"],["shoulders","i"],["triceps","i"],["chest","i"],["core","i"]]},
+  pull:  {title:"Pull (Back/Biceps)", slots:[["back","c"],["back","c"],["shoulders","i"],["biceps","i"],["biceps","i"],["back","i"],["core","i"],["shoulders","i"]]},
+  recovery:{title:"Active Recovery", slots:[["core","i"],["hams","i"],["core","i"]]},
+  anterior:{title:"Anterior (Chest/Shoulders/Quads)", slots:[["chest","c"],["quads","c"],["shoulders","c"],["quads","i"],["chest","i"],["triceps","i"],["core","i"]]},
+  posterior:{title:"Posterior (Back/Hams/Glutes)", slots:[["back","c"],["hams","c"],["back","c"],["hams","i"],["biceps","i"],["back","i"],["core","i"]]}
+};
+
+const MUSCLES = ["chest","back","shoulders","quads","hams","biceps","triceps","core"];
+const MUSCLE_NAMES = {chest:"Chest",back:"Back",shoulders:"Shoulders",quads:"Quads",hams:"Hams & Glutes",biceps:"Biceps",triceps:"Triceps",core:"Core"};
+const MUSCLE_SYN = {hamstrings:"hams",hamstring:"hams",glutes:"hams",glute:"hams",legs:"quads",leg:"quads",abs:"core",ab:"core",arms:"biceps",arm:"biceps",delts:"shoulders",delt:"shoulders",shoulder:"shoulders",lats:"back",lat:"back",quad:"quads",ham:"hams",bicep:"biceps",tricep:"triceps",chest:"chest",back:"back",core:"core"};
+
+function splitFor(days, style){
+  if(style === "full") return Array(days).fill("full");
+  if(style === "upperlower") return Array.from({length: days}, (_,i)=> i%2 ? "lower" : "upper");
+  if(style === "ppl") return Array.from({length: days}, (_,i)=> ["push","pull","lower"][i%3]);
+  if(style === "antpost") return Array.from({length: days}, (_,i)=> i%2 ? "posterior" : "anterior");
+  return SPLITS[days];
+}
+const SPLIT_NAMES = {auto:"balanced", full:"full-body", upperlower:"upper/lower", ppl:"push/pull/legs", antpost:"anterior/posterior", custom:"custom"};
+
+const SPLITS = {
+  1:["full"],
+  2:["full","full"],
+  3:["full","full","full"],
+  4:["upper","lower","upper","lower"],
+  5:["push","pull","full","upper","lower"],
+  6:["push","pull","lower","push","pull","lower"],
+  7:["push","pull","lower","upper","lower","full","recovery"]
+};
+const lenCount = m => m<40?4 : m<55?5 : m<75?6 : 7;
+
+function pool(gym, injuries, exp){
+  const eqSet = new Set(gym.equipment);
+  const lvl = exp === "beginner" ? 0 : 1;
+  return EXERCISES.filter(e =>
+    e.eq.every(q => eqSet.has(q)) &&
+    !e.avoid.some(a => injuries.includes(a)) &&
+    (e.lvl||0) <= lvl
+  );
+}
+
+function pick(p, muscle, prefType, used, offset, usedRegions){
+  let cands = p.filter(e => e.m===muscle && !used.has(e.n));
+  if(!cands.length) return null;
+  // never repeat a region/head already trained today (flat bench + pec deck = redundant).
+  // If every remaining option duplicates a region, skip the slot rather than program junk volume.
+  if(usedRegions){
+    cands = cands.filter(e => !usedRegions.has(regionOf(e.n)));
+    if(!cands.length) return null;
+  }
+  const typed = cands.filter(e => e.t===prefType);
+  if(typed.length) cands = typed;
+  // rank by priority, then favour long-muscle-length (stretch-biased) options
+  cands.sort((a,b)=> (b.pri - a.pri) || ((STRETCH_BIASED.has(b.n)?1:0) - (STRETCH_BIASED.has(a.n)?1:0)));
+  return cands[offset % cands.length];
+}
+
+function generatePlan(answers, gym, seed=0){
+  const {goal, experience, days, length, injuries} = answers;
+  const g = GOALS[goal];
+  const p = pool(gym, injuries, experience);
+  const style = answers.split || "auto";
+  const customDays = (style === "custom" && Array.isArray(answers.customDays) && answers.customDays.length)
+    ? answers.customDays.slice(0,7).map(d => d.filter(m => MUSCLES.includes(m))).filter(d => d.length)
+    : null;
+  const split = customDays ? customDays.map(()=>"custom") : splitFor(Math.min(Math.max(days,1),7), style);
+  const nEx = lenCount(length);
+  const typeCount = {};
+
+  const daysOut = split.map((type, di) => {
+    let tpl;
+    if(type === "custom"){
+      const ms = customDays[di];
+      const slots = [];
+      for(const r of ["c","i","i"]) for(const m of ms) slots.push([m, r]);
+      tpl = {title: ms.map(m => MUSCLE_NAMES[m]).join(" / "), slots};
+    } else tpl = TEMPLATES[type];
+    typeCount[type] = (typeCount[type]||0) + 1;
+    const variant = typeCount[type] - 1;
+    const used = new Set();
+    const usedRegions = new Set();
+    const exs = [];
+    const cap = type==="recovery" ? 3 : nEx;
+    for(const [muscle, prefType] of tpl.slots){
+      if(exs.length >= cap) break;
+      const offset = seed + variant;
+      const e = pick(p, muscle, prefType, used, offset, usedRegions);
+      if(!e) continue;
+      used.add(e.n);
+      usedRegions.add(regionOf(e.n));
+      const scheme = e.t==="c" ? g.c : g.i;
+      let setCount = scheme.sets;
+      if((answers.priorities || []).includes(e.m)) setCount = Math.min(setCount + 1, 5); // extra volume for priority muscles
+      if(answers.age === "60+") setCount = Math.min(setCount, 3);        // NSCA older-adult dosing (Fragala 2019)
+      if(answers.recovery === "poor") setCount = Math.max(2, setCount - 1); // ~20-30% volume trim under poor recovery
+      const rir = experience === "beginner" ? "2–4" : (g.rir || "1–3");   // beginners misjudge RIR (Refalo 2023)
+      exs.push({name:e.n, sets:setCount, reps:scheme.reps, rest:scheme.rest, rir, eq: e.eq.length ? e.eq.map(q=>EQ_LABEL[q]).join(" + ") : "Bodyweight", compound: e.t==="c"});
+    }
+    const prios = answers.priorities || [];
+    if(prios.length){
+      exs.sort((a,b)=>{
+        const am = (EXERCISES.find(x=>x.n===a.name)||{}).m, bm = (EXERCISES.find(x=>x.n===b.name)||{}).m;
+        const ap = prios.includes(am) ? 0 : 1, bp = prios.includes(bm) ? 0 : 1;
+        if(ap !== bp) return ap - bp;                       // priority muscles first
+        return (a.compound?0:1) - (b.compound?0:1);          // compounds before isolation within tiers
+      });
+    }
+    const extras = answers.goalExtras || [];
+    const wantsCardio = g.cardio || extras.some(x => GOALS[x] && GOALS[x].cardio);
+    const wantsMob = g.mob || extras.includes("mobility");
+    let finisher = null;
+    if(type==="recovery"){
+      finisher = "20–30 min easy cardio (walk, bike, or row) + 10 min full-body stretching";
+    } else if(wantsCardio){
+      const cf = pick(p, "cardio", "x", used, seed + di, null);
+      finisher = (cf ? cf.n + " — 8–10 min" : "8–10 min brisk cardio of your choice") + (wantsMob ? " + 5 min stretching" : "");
+    } else if(wantsMob){
+      finisher = "Mobility finisher — 10 min: deep squat holds, hip-flexor stretch, hamstring stretch, thoracic rotations (30–45s each, 2 rounds)";
+    }
+    const suffix = (type !== "custom" && split.filter(s=>s===type).length>1) ? " " + (["A","B","C","D","E","F","G"][variant]||"") : "";
+    return {title: tpl.title + suffix, exercises: exs, finisher};
+  });
+
+  const expLabel = {beginner:"beginner",intermediate:"intermediate",advanced:"advanced"}[experience];
+  const injTxt = injuries.length ? ` We avoided movements that stress your ${injuries.map(i=>INJ_LABEL[i]).join(" and ")}.` : "";
+  const ageTxt = answers.age === "60+" ? " Dosing follows older-adult strength guidelines (NSCA): capped sets, gradual progression." : "";
+  const recTxt = answers.recovery === "poor" ? " Volume is trimmed about a set per exercise while your sleep/stress recovers." : "";
+  const prioTxt = (answers.priorities && answers.priorities.length) ? ` Priority focus: ${answers.priorities.map(m=>MUSCLE_NAMES[m]).join(" and ")} — trained first each session with an extra set.` : "";
+  const summary = `Built for a ${expLabel} training ${days} day${days>1?"s":""}/week (~${length} min/session) with the goal: ${g.label.toLowerCase()}${(answers.goalExtras && answers.goalExtras.length) ? " (plus " + answers.goalExtras.map(x=>GOALS[x].label.toLowerCase()).join(" and ") + ")" : ""}. Every exercise below uses equipment on the floor at ${gym.shortName} — and since we're open 24/7, this plan works whenever you do.${injTxt}${ageTxt}${recTxt}${prioTxt}`;
+
+  let progression = ({
+    strength: "Add 2.5–5 lb to your main lifts each week when you complete all sets. Week 4: drop to 2 sets per exercise as a light deload, then restart heavier.",
+    fatloss: "Keep rest periods honest — that's where the fat-loss magic is. Each week, add 1–2 reps per set or shorten rest by 5s. Pair with a modest calorie deficit.",
+    mobility: "Progress by range, not just weight: each week aim to sink a little deeper, hold end-range positions 5s longer, and move more smoothly. Keep loads moderate — they strengthen your new range.",
+    athletic: "Move the weight with intent — explosive up, controlled down. When every set feels crisp and fast, add ~5% weight. Finisher efforts should stay high quality, never sloppy.",
+    endurance: "Add 1–2 reps per set each week or trim 5 seconds off your rest. Once 20+ reps feels comfortable, bump the weight ~5% and reset."
+  })[goal] || "Progressive overload: when you hit the top of the rep range on every set, increase the weight ~5% next session. Week 4: repeat week 3's weights to consolidate, then move up.";
+  if(["muscle","general","athletic","endurance"].includes(goal) && experience !== "beginner"){
+    progression += " Technique that pays: control the lowering phase and own the <b>deep stretch</b> at the bottom of each rep — training at long muscle lengths drives more growth than cutting reps short (Wolf 2025; Kassiano 2023).";
+  }
+  if(answers.age === "60+") progression += " At 60+: progress reps before adding load, and take smaller load jumps — about half the usual increment.";
+  if(answers.recovery === "poor") progression += " We trimmed a set per exercise while recovery is rough — add it back once you're sleeping 7+ hours again.";
+
+  return {days: daysOut, summary, progression, warmup: "Warm-up (every session): 5 min easy cardio + 10 bodyweight squats, 10 arm circles each way, 10 hip hinges."};
+}
+
+if (typeof module !== "undefined") module.exports = {GYMS, EXERCISES, GOALS, generatePlan, pool, splitFor, SPLIT_NAMES, MUSCLES};
+</script>
+
+<!-- ===================== CHAT BRAIN (pure, no DOM) ===================== -->
+<script id="brain">
+function norm(t){ return (t||"").toLowerCase().replace(/'/g,"").replace(/[^\w\s+]/g," ").replace(/\s+/g," ").trim(); }
+function hasAny(t, words){ return words.some(w => t.includes(w)); }
+
+// Parse a free-text answer for a given quiz step. Returns value or null.
+function parseAnswer(step, raw){
+  const t = norm(raw);
+  if(!t) return null;
+  if(step==="goal"){
+    if(hasAny(t,["muscle","bigger","size","bulk","mass","jacked"])) return "muscle";
+    if(hasAny(t,["strong","strength","heavier","power"])) return "strength";
+    if(hasAny(t,["fat","lose","lean","cut","weight loss","slim","tone"])) return "fatloss";
+    if(hasAny(t,["mobil","flexib","stretch","yoga","limber","range of motion","loose","touch my toes"])) return "mobility";
+    if(hasAny(t,["athlet","sport","speed","faster","explosive","jump","agility","performance","basketball","soccer","football","tennis","hockey"])) return "athletic";
+    if(hasAny(t,["endur","stamina","conditioning","long distance","marathon","last longer"])) return "endurance";
+    if(hasAny(t,["general","fit","health","feel","shape","overall","everything"])) return "general";
+    return null;
+  }
+  if(step==="experience"){
+    if(hasAny(t,["begin","new","never","first","back after","returning"])) return "beginner";
+    if(hasAny(t,["advanced","years","long time","competitive","serious"])) return "advanced";
+    if(hasAny(t,["inter","some","months","a year","on and off"])) return "intermediate";
+    return null;
+  }
+  if(step==="days"){
+    if(hasAny(t,["every day","everyday","daily","all 7","all seven"])) return 7;
+    const m = t.match(/\b([1-7])\b/);
+    if(m) return parseInt(m[1]);
+    const words = {"once":1,"twice":2,"seven":7,"six":6,"five":5,"four":4,"three":3,"two":2,"one":1};
+    for(const w in words) if(t.includes(w)) return words[w];
+    return null;
+  }
+  if(step==="length"){
+    if(t.includes("hour") && t.includes("half")) return t.indexOf("half") < t.indexOf("hour") ? 30 : 90;
+    const m = t.match(/(\d+)/);
+    if(m){
+      let n = parseInt(m[1]);
+      if(t.includes("hour") && n <= 3) n = n * 60;
+      return Math.max(15, Math.min(120, n));
+    }
+    if(hasAny(t,["an hour","one hour","hour"])) return 60;
+    if(hasAny(t,["thirty"])) return 30;
+    if(hasAny(t,["forty"])) return 45;
+    return null;
+  }
+  if(step==="parq"){
+    if(hasAny(t,["yes","yeah","yep","one applies","applies","heart","chest pain","dizz","faint","pregnan","doctor said","restricted","condition"])) return "flagged";
+    if(hasAny(t,["none","no ","nope","nothing","all clear","im good","i m good","healthy"]) || t === "no") return "clear";
+    return null;
+  }
+  if(step==="age"){
+    if(hasAny(t,["under 40","under forty","twenties","thirties"])) return "<40";
+    if(hasAny(t,["forties","fifties","middle aged","40 to 59","40 59"])) return "40-59";
+    if(hasAny(t,["60 plus","sixty","sixties","seventies","seventy","eighties","senior","retired"])) return "60+";
+    const m = t.match(/\b(\d{1,2})\b/);
+    if(m){
+      const n = parseInt(m[1]);
+      if(n >= 8 && n < 16) return "minor";
+      if(n >= 16 && n <= 99) return n < 40 ? "<40" : (n < 60 ? "40-59" : "60+");
+    }
+    if(hasAny(t,["teen"])) return "minor";
+    return null;
+  }
+  if(step==="recovery"){
+    if(hasAny(t,["poor","bad","terrible","awful","stressed","high stress","insomnia","barely sleep","4 hour","5 hour","exhausted","rough","not sleeping"])) return "poor";
+    if(hasAny(t,["so so","soso","meh","average","decent","alright","mixed","6 hour","okay","ok"])) return "ok";
+    if(hasAny(t,["well","good","great","solid","low stress","fine","rested","7 hour","8 hour","9 hour"])) return "good";
+    return null;
+  }
+  if(step==="waiver"){
+    if(hasAny(t,["yes","agree","understand","accept","ok","sure","yep","yeah","i do"])) return true;
+    return null;
+  }
+  return null;
+}
+
+// Parse injuries from free text → {list:[...], none:bool, done:bool} | null
+function parseInjuries(raw){
+  const t = norm(raw);
+  const list = [];
+  if(hasAny(t,["knee"])) list.push("knee");
+  if(hasAny(t,["shoulder","rotator"])) list.push("shoulder");
+  if(hasAny(t,["back","spine","disc"])) list.push("back");
+  if(hasAny(t,["hip","groin"])) list.push("hip");
+  if(hasAny(t,["wrist"])) list.push("wrist");
+  if(hasAny(t,["elbow"])) list.push("elbow");
+  if(hasAny(t,["ankle","achilles","foot","feet"])) list.push("ankle");
+  if(hasAny(t,["neck","cervical"])) list.push("neck");
+  const words = t.split(" ");
+  const none = list.length===0 && (["none","no","nothing","nope","nah"].some(w=>words.includes(w)) || hasAny(t,["healthy","all good","i m good","im good"]));
+  const done = hasAny(t,["done","that s it","thats it","that s all","thats all","everything","finished","no more"]);
+  if(list.length || none || done) return {list, none, done};
+  return null;
+}
+
+function parseName(raw){
+  let t = (raw||"").trim().replace(/^(my name is|i am|i'm|im|it's|its|call me)\s+/i,"");
+  t = t.split(/\s+/)[0].replace(/[^A-Za-z'-]/g,"");
+  if(!t || t.length>20) return null;
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+
+// Find an exercise mentioned in text. Prefers exercises in the current plan.
+function findExercise(text, plan){
+  const t = norm(text);
+  const tw = new Set(t.split(" "));
+  const wordHit = w => tw.has(w) || tw.has(w+"s") || (w.endsWith("s") && tw.has(w.slice(0,-1)));
+  const planNames = plan ? new Set(plan.days.flatMap(d=>d.exercises.map(e=>e.name))) : new Set();
+  let best = null, bestScore = 0;
+  for(const e of EXERCISES){
+    const tokens = norm(e.n).split(" ").filter(w=>w.length>2 && !["the","and","min","fast","easy","hard","reps"].includes(w));
+    let score = tokens.filter(wordHit).length;
+    if(score === 0) continue;
+    if(planNames.has(e.n)) score += 1.5;
+    if(t.includes(norm(e.n))) score += 3;
+    if(score > bestScore){ bestScore = score; best = e; }
+  }
+  return bestScore >= 2 || (best && norm(best.n).split(" ").length===1 && bestScore>=1) ? best : (bestScore>=1.5?best:null);
+}
+
+
+// All goals mentioned in a message, in order of mention
+function parseGoalsAll(raw){
+  const t = norm(raw);
+  const defs = [
+    ["muscle",["muscle","bigger","size","bulk","mass","jacked"]],
+    ["strength",["strong","strength","heavier","power"]],
+    ["fatloss",["fat","lose","lean","cut","weight loss","slim","tone"]],
+    ["mobility",["mobil","flexib","stretch","yoga","limber","range of motion","loose","touch my toes"]],
+    ["athletic",["athlet","sport","speed","faster","explosive","jump","agility","performance"]],
+    ["endurance",["endur","stamina","conditioning","marathon"]],
+    ["general",["general","overall","health","feel better","shape"]]
+  ];
+  const found = [];
+  for(const [g, kws] of defs){
+    let pos = -1;
+    for(const k of kws){ const i = t.indexOf(k); if(i >= 0 && (pos < 0 || i < pos)) pos = i; }
+    if(pos >= 0) found.push([g, pos]);
+  }
+  return found.sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+}
+
+// Muscle priorities in free text → {list, none, done} | null
+function parsePriorities(raw){
+  const t = norm(raw);
+  const list = [];
+  const addM = m => { if(m && MUSCLES.includes(m) && !list.includes(m)) list.push(m); };
+  for(const w of t.split(" ")){
+    if(MUSCLES.includes(w)) addM(w);
+    else if(MUSCLE_SYN[w]) addM(MUSCLE_SYN[w]);
+  }
+  if(/\barms?\b/.test(t)){ addM("biceps"); addM("triceps"); }
+  const words = t.split(" ");
+  const none = list.length === 0 && (["none","no","nothing","nope","balanced","everything","nah"].some(w=>words.includes(w)) || hasAny(t,["no priority","all good","not really","keep it balanced"]));
+  const done = hasAny(t,["done","that s it","thats it","that s all","thats all","finished","no more","that s everything","thats everything"]);
+  if(list.length || none || done) return {list, none, done};
+  return null;
+}
+
+// "4-5 days" / "4 to 5" / "4 or 5" → {lo, hi} | null
+function parseDaysRange(raw){
+  const t = norm(raw);
+  const m = t.match(/\b([1-7])(?:\s*(?:to|or)\s*|\s+)([1-7])\b/);
+  if(m){ const a = parseInt(m[1]), b = parseInt(m[2]); if(a !== b) return {lo: Math.min(a,b), hi: Math.max(a,b)}; }
+  return null;
+}
+
+// A 1-7 number that plausibly means DAYS (not sets/reps/minutes)
+function dayNumFrom(t){
+  const m = t.match(/\b([1-7])\b(?!\s*(?:sets?|reps?|min|minutes?|hours?|rir|%))/);
+  return m ? parseInt(m[1]) : null;
+}
+
+// "benched 135 for 8" / "squatted 225x5" → {name, weight, reps} | null
+function parseLift(raw, plan){
+  const t = norm(raw);
+  if(!hasAny(t,["did","hit","lifted","benched","squatted","pulled","pressed","rowed","curled","got","managed","reps","lbs","kg","pounds"]) && !/\dx\d/.test(t)) return null;
+  const a = t.match(/(\d{1,3}(?:\.\d)?)\s*(?:lbs?|pounds?|kgs?)?\s*(?:x|for|times)\s*(\d{1,2})\b/);
+  const b = t.match(/(\d{1,2})\s*reps?\s*(?:at|with|@)\s*(\d{1,3})/);
+  let weight = null, reps = null;
+  if(a){ weight = parseFloat(a[1]); reps = parseInt(a[2]); }
+  else if(b){ reps = parseInt(b[1]); weight = parseFloat(b[2]); }
+  else return null;
+  if(!(weight > 0 && weight < 2000 && reps > 0 && reps <= 100)) return null;
+  const ex = findExercise(t, plan);
+  let name = ex ? ex.n : null;
+  if(!name){
+    const verbs = {bench:"Bench Press", squat:"Squat", deadlift:"Deadlift", press:"Overhead Press", row:"Row", curl:"Curl", pulldown:"Lat Pulldown"};
+    for(const k in verbs){ if(t.includes(k)){ name = verbs[k]; break; } }
+  }
+  if(!name) return null;
+  return {name, weight, reps};
+}
+
+// Detect a plan-change request in free text → {days?, length?, goal?} | null
+function planEdit(raw){
+  const t = norm(raw);
+  const edit = {};
+  const wantsChange = hasAny(t,["change","switch","make","set ","update","adjust","instead","rather","turn my","can we do","give me","move to","new split","different split","redo","want","prefer","lets do","let s do","do a ","how about","actually"]);
+  if(hasAny(t,["push pull legs","ppl"])){
+    edit.split = "ppl";
+    const d = dayNumFrom(t);
+    if(d) edit.days = d;
+    else if(hasAny(t,["twice","two rounds"])) edit.days = 6;
+  }
+  else if(hasAny(t,["anterior","posterior","front and back split","front back split"]) && (wantsChange || hasAny(t,["split"]))){
+    edit.split = "antpost";
+    const d = dayNumFrom(t);
+    if(d) edit.days = d;
+  }
+  else if(hasAny(t,["upper lower","upper and lower"]) && (wantsChange || hasAny(t,["split"]))){
+    edit.split = "upperlower";
+    const d = dayNumFrom(t);
+    if(d) edit.days = d;
+  }
+  else if(hasAny(t,["full body","fullbody"]) && (wantsChange || hasAny(t,["split"]))){
+    edit.split = "full";
+    const d = dayNumFrom(t);
+    if(d) edit.days = d;
+  }
+  else if(hasAny(t,["split","day","days","times a week","times per week"]) && wantsChange){
+    const d = dayNumFrom(t);
+    if(d) edit.days = d;
+    else {
+      const wordNums = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7};
+      for(const w in wordNums) if(t.includes(w + " day")){ edit.days = wordNums[w]; break; }
+    }
+  }
+  if(wantsChange && hasAny(t,["session","minute","min ","mins","hour","shorter","longer"]) && !edit.days){
+    const v = parseAnswer("length", t);
+    if(v) edit.length = v;
+  }
+  if(hasAny(t,["prioritize","prioritise","priority","bring up","lagging","emphasize","emphasis on","focus more on"])){
+    const pl = parsePriorities(t);
+    if(pl && pl.list.length) edit.priorities_add = pl.list;
+  }
+  const wantsAdd = hasAny(t,["add ","also ","include","incorporat","implement","work on","mix in","throw in","alongside","on top of","as well"]);
+  if(wantsAdd && !edit.goal){
+    const gs = parseGoalsAll(t);
+    if(gs.length) edit.extras_add = gs;
+  }
+  if(!wantsAdd && wantsChange && hasAny(t,["goal","focus"])){
+    const g = parseAnswer("goal", t);
+    if(g) edit.goal = g;
+  }
+  return Object.keys(edit).length ? edit : null;
+}
+
+// Extract [[key=value]] tags from an LLM reply → {reply, edit|null}
+function extractTags(raw){
+  const edit = {};
+  const reply = String(raw).replace(/\[\[\s*(days|minutes|goal|swap|split|custom|experience|extras|age|recovery|note|priorities|log)\s*=\s*([^\]]+?)\s*\]\]/gi, (m,k,v)=>{
+    k = k.toLowerCase(); v = v.trim();
+    if(k==="days"){ const n = parseInt(v); if(n>=1 && n<=7) edit.days = n; }
+    if(k==="minutes"){ const n = parseInt(v); if(n>=15 && n<=120) edit.length = n; }
+    if(k==="goal" && GOALS[v.toLowerCase()]) edit.goal = v.toLowerCase();
+    if(k==="swap" && v) edit.swap = v;
+    if(k==="split" && ["ppl","upperlower","full","antpost","auto"].includes(v.toLowerCase())) edit.split = v.toLowerCase();
+    if(k==="experience" && ["beginner","intermediate","advanced"].includes(v.toLowerCase())) edit.experience = v.toLowerCase();
+    if(k==="extras"){ const arr = v.toLowerCase().split(/[+,]/).map(s=>s.trim()).filter(g=>GOALS[g]); if(arr.length) edit.extras = arr; }
+    if(k==="age"){ const a = v.toLowerCase().replace(/\s/g,""); const map = {"under40":"<40","<40":"<40","40-59":"40-59","4059":"40-59","60plus":"60+","60+":"60+"}; if(map[a]) edit.age = map[a]; }
+    if(k==="recovery" && ["good","ok","poor"].includes(v.toLowerCase())) edit.recovery = v.toLowerCase();
+    if(k==="note" && v){ (edit.notes = edit.notes || []).push(v.slice(0, 140)); }
+    if(k==="log"){
+      const parts = v.split("|").map(s=>s.trim());
+      if(parts.length >= 3){
+        const w = parseFloat(parts[1]), r = parseInt(parts[2]);
+        if(parts[0] && w > 0 && w < 2000 && r > 0 && r <= 100) edit.log = {name: parts[0].slice(0,60), weight: w, reps: r};
+      }
+    }
+    if(k==="priorities"){
+      const arr = v.toLowerCase().split(/[+,]/).map(s=>{ s=s.trim(); return MUSCLES.includes(s) ? s : MUSCLE_SYN[s]; }).filter(Boolean);
+      if(arr.length) edit.priorities = arr;
+    }
+    if(k==="custom"){
+      const daysArr = v.toLowerCase().split(";").map(seg =>
+        seg.split(/[+,]/).map(s => { s = s.trim(); return MUSCLES.includes(s) ? s : MUSCLE_SYN[s]; }).filter(Boolean)
+      ).filter(d => d.length);
+      if(daysArr.length >= 1 && daysArr.length <= 7) edit.custom = daysArr;
+    }
+    return "";
+  }).replace(/\s+$/,"").trim();
+  return {reply, edit: Object.keys(edit).length ? edit : null};
+}
+
+// Evidence cards: curated summaries the coach may cite. Grounded in smartbell-evidence-rules.json.
+const EVIDENCE_CARDS = [
+  {tags:["volume","sets","how many set"], text:"Weekly volume: gains rise with weekly hard sets with diminishing returns (Pelland 2025 meta-regression of 67 studies; Schoenfeld 2017). Rough guide: ~8 sets/muscle/week for beginners, 12 intermediate, 16 advanced; strength goals need fewer."},
+  {tags:["frequency","times per week","how often","split"], text:"Frequency: with volume equated, hypertrophy is similar across frequencies (Schoenfeld 2019; Pelland 2025). Training a muscle 2x/week mainly helps distribute volume into quality sessions. Strength benefits from practicing main lifts 2-3x/week (Grgic 2018)."},
+  {tags:["reps","rep range","light weight","heavy weight"], text:"Rep ranges: similar muscle growth from about 5-30 reps when sets are taken close to failure (Schoenfeld 2017; Lopez 2021). Maximal strength specifically needs heavy loads of 80%+ 1RM. Rep targets are about goal specificity and practicality."},
+  {tags:["rir","failure","intensity","effort","how hard","grind"], text:"Effort: hypertrophy improves modestly as sets approach failure - the benefit sits around 0-3 reps in reserve, with a clear drop-off past 4-5 RIR (Refalo 2023; Robinson 2024). Strength gains are similar across a wide effort range; grinding to failure is not required (Grgic 2022)."},
+  {tags:["rest","between sets","pause"], text:"Rest: 2+ minutes on big compound lifts beats 60 seconds or less for strength and muscle (Grgic 2018); 60-90s is fine on isolation work. Short rests are a conditioning tool, not a shortcut."},
+  {tags:["progress","overload","plateau","stuck","add weight","heavier"], text:"Progression: adding reps and adding load build similar muscle (Plotkin 2022) - double progression (fill the rep range, then add load) is the default. Structured periodization beats none for trained lifters' strength (Williams 2017)."},
+  {tags:["deload","break","week off","burnt out","overtrain"], text:"Deloads: direct evidence is thin - one 2024 trial found similar gains with or without a scheduled deload (Coleman 2024). Expert consensus (Bell 2023) supports a lighter week every 4-8 weeks or when performance stalls. Treat it as a sensible default, not settled science."},
+  {tags:["protein","eat","diet","nutrition","macro"], text:"Protein: about 1.6-2.2 g per kg bodyweight daily maximizes muscle gain (Morton 2018 meta-analysis). During a fat-loss deficit, go higher - roughly 2.0-2.7 g/kg (Helms 2014)."},
+  {tags:["sleep","recover","tired"], text:"Sleep: 7-9 hours nightly is the consensus recommendation for training adults (Walsh 2021 expert consensus); it is the biggest recovery lever you control."},
+  {tags:["fat loss","lose weight","cut","deficit","cardio"], text:"Fat loss: a sustained calorie deficit drives fat loss; lifting plus high protein preserves muscle while you cut (Sardeli 2018). Cardio is compatible with keeping muscle at sensible volumes (Schumann 2022). About 0.5-1% bodyweight/week is a sustainable pace."},
+  {tags:["older","over 60","senior","aging"], text:"Older adults: NSCA position statement (Fragala 2019) and international consensus (Izquierdo 2021) recommend lifting 2-3x/week with real intensity, adding power work (moderate loads moved fast) and balance elements, plus 1.2-1.6+ g/kg protein."},
+  {tags:["pain","hurt","injur","ache","tendon"], text:"Working around aches: the pain-monitoring model allows up to ~3/10 pain that settles by the next morning; sharp pain, pain above 5/10, night pain, or numbness means stop and see a professional (Silbernagel/Thomee model)."}
+];
+function pickCards(text){
+  const t = norm(text);
+  return EVIDENCE_CARDS.filter(c => c.tags.some(k => t.includes(k))).slice(0,3);
+}
+
+// The coach. ctx = {plan, answers, gym}
+function coachReply(raw, ctx){
+  const t = norm(raw);
+  const {plan, answers, gym} = ctx;
+  const g = answers.goal ? GOALS[answers.goal] : null;
+
+  if(hasAny(t,["shuffle","different exercises","mix it up","change the plan","new exercises","other exercises"]))
+    return {action:"shuffle", html:"You got it — here's a fresh mix with different exercises, same structure."};
+  if(hasAny(t,["start over","restart","redo","new plan","retake","different goal"]))
+    return {action:"restart", html:"No problem — let's set you up fresh."};
+  if(hasAny(t,["print","save","pdf","download","email me"]))
+    return {action:"print", html:"Opening the print dialog — from there you can save it as a PDF to your phone or print it."};
+
+  // lifted-something reports: log locally, no API call needed
+  if(!/\?/.test(raw)){
+    const lift = parseLift(raw, plan);
+    if(lift) return {action:"edit", edit:{log: lift}, html:""};
+  }
+
+  // advisory/hypothetical questions must be ANSWERED, not executed
+  const advisory = /\?/.test(raw) || hasAny(t,["if i ","would i","would it","should i","should we","what if","is it better","do you think","wondering","thinking about","considering","curious","how many","how much","what s better","whats better","versus"," vs ","compared to","why do","why does","what happens"]);
+
+  // plan edits: split/days, session length, goal
+  if(!advisory){
+    const edit = planEdit(t);
+    if(edit) return {action:"edit", edit, html:""};
+  }
+
+  // swap an exercise — actually do it (unless they're just asking about it)
+  if(!advisory && hasAny(t,["swap","replace","instead of","substitute","alternative","don t like","dont like","can t do","cant do","hate","different for"])){
+    const ex = findExercise(t, plan);
+    if(ex) return {action:"edit", edit:{swap: ex.n}, html:""};
+    return {html:`Which exercise do you want to swap? Tell me the name — for example, "swap the goblet squat".`};
+  }
+
+  // pain first — must beat the exercise-name matcher
+  if(hasAny(t,["sore","pain","hurt","injur","ache","pulled"]))
+    return {html:`Mild muscle soreness a day or two after training is normal, especially at the start. <b>Sharp pain during an exercise is not</b> — stop that movement and ask a staff member. If pain persists, see a medical professional. Want me to swap out any exercise that's bothering you?`};
+
+  // how-to / form
+  if(hasAny(t,["how do","how to","form","technique","perform","what is a","what is the","what s a","whats a","explain","show me"])){
+    const ex = findExercise(t, plan);
+    if(ex){
+      let inPlan = "";
+      if(plan){
+        for(const d of plan.days){
+          const found = d.exercises.find(e=>e.name===ex.n);
+          if(found){ inPlan = ` In your plan it's ${found.sets} sets of ${found.reps} reps with ${found.rest} rest.`; break; }
+        }
+      }
+      return {html:`<b>${ex.n}:</b> ${ex.cue}${inPlan} If you're unsure, any staff member can walk you through it in person.`};
+    }
+  }
+  // exercise name alone
+  {
+    const ex = findExercise(t, plan);
+    if(ex && t.split(" ").length <= 5)
+      return {html:`<b>${ex.n}:</b> ${ex.cue}`};
+  }
+
+  if(hasAny(t,["weight should","how heavy","how much weight","what weight","starting weight","how many kg","how many pounds","how much should i lift"]))
+    return {html:`Start lighter than you think. Pick a weight where you could do <b>2–3 more reps</b> after your target reps with clean form. Nail that for a session, then add a little next time. The plan's progression note at the bottom handles the rest.`};
+
+  if(hasAny(t,["rest between","how long rest","rest time","how much rest","break between"]))
+    return {html: g ? `For your goal (${g.label.toLowerCase()}): rest about <b>${g.c.rest}</b> after big compound lifts and <b>${g.i.rest}</b> after isolation moves. Shorter rest keeps the heart rate up; longer rest lets you lift heavier.` : `Rest 60–90 seconds between sets for most exercises, 2–3 minutes for heavy compound lifts.`};
+
+  if(hasAny(t,["warm","before i start","stretch first"]))
+    return {html:`Warm-up before every session: <b>5 minutes of easy cardio</b>, then 10 bodyweight squats, 10 arm circles each way, and 10 hip hinges. Before heavy lifts, do 1–2 lighter "ramp-up" sets of that exercise first.`};
+
+  if(hasAny(t,["progress","harder","increase","next week","plateau","stuck","more weight","level up"]))
+    return {html: plan ? plan.progression : `When you hit the top of the rep range on every set, add about 5% weight next session.`};
+
+  if(hasAny(t,["protein","eat","diet","nutrition","calor","food","meal"])){
+    const line = answers.goal==="fatloss" ? "For fat loss: a modest calorie deficit plus high protein protects your muscle while you lose."
+      : answers.goal==="muscle" ? "For building muscle: a small calorie surplus and roughly 0.7–1g of protein per pound of bodyweight per day is the classic target."
+      : "A good default: protein with every meal, mostly whole foods, and don't drink your calories.";
+    return {html:`${line} I keep it general on nutrition — for a personalized meal approach, a coach or dietitian is the move.`};
+  }
+
+  if(hasAny(t,["cardio","running","treadmill","rower","bike","conditioning"]) )
+    return {html: g && g.cardio ? `Your plan already includes cardio finishers after each session. If you want extra, 1–2 easy 20–30 minute sessions on rest days won't hurt your results.` : `Your goal doesn't require much cardio, but 1–2 easy 20–30 minute sessions a week is great for health and recovery. Keep it easy enough to hold a conversation.`};
+
+  if(hasAny(t,["trainer","coach","personal train","pt session","form check"]))
+    return {html:`Flex Appeal has certified personal trainers on staff — a session or two is the fastest way to lock in your form on the big lifts. Ask at the front desk during staffed hours (Mon–Fri 7–5, Sat 7–1) and they'll set you up.`};
+
+  if(hasAny(t,["inbody","body fat","body comp","scan","measure my"]))
+    return {html:`Flex Appeal has the <b>only InBody 270 body-composition scanner in South Reno</b>. It measures muscle and fat beyond what a scale shows — perfect for tracking this plan. Ask at the front desk to book a scan.`};
+
+  if(hasAny(t,["class","yoga","group fitness","functional fitness"]))
+    return {html:`Group classes — including <b>yoga and functional fitness</b> — are FREE with your Flex Appeal membership. They pair great with your rest days. The current schedule is at the front desk.`};
+
+  if(hasAny(t,["chiro","massage","adjustment"]))
+    return {html:`Yep — Flex Appeal has in-house <b>chiropractic care and massage therapy</b> during business hours. Ask at the front desk to book.`};
+
+  if(hasAny(t,["hours","open","close","when are you","24"]))
+    return {html:`${gym.shortName} is <b>open 24/7</b> for members with the scan-in system. Staffed hours are Mon–Fri 7am–5pm and Sat 7am–1pm.`};
+
+  if(hasAny(t,["address","located","location","where are you","phone","contact"]))
+    return {html:`We're at <b>${gym.address}</b> — ${gym.phone}. Open 24/7 for members.`};
+
+  if(hasAny(t,["thank","thanks","cheers","awesome","great"]))
+    return {html:`Anytime! Go crush it. I'm here whenever you have a question.`};
+
+  if(hasAny(t,["hello","hi ","hey"]) || t==="hi")
+    return {html:`Hey${answers.name?" "+answers.name:""}! Ask me anything about your plan — form on an exercise, swapping something out, rest times, how to progress, you name it.`};
+
+  if(hasAny(t,["help","what can you","options","what do you do"]))
+    return {html:`I can help with: <b>exercise form</b> ("how do I do a goblet squat?"), <b>swaps</b> ("swap the lunges"), <b>weights</b> ("how heavy should I go?"), <b>rest, warm-ups, progression, soreness, cardio and basic nutrition</b>. You can also say <b>"shuffle"</b> for different exercises or <b>"start over"</b> for a new plan.`};
+
+  return {html:`Good question — that one's a bit outside my lane. I'm best at your plan: form, swaps, weights, rest, progression. For anything else, the ${gym.shortName} staff will take great care of you. (Try "help" to see what I can do.)`};
+}
+
+if (typeof module !== "undefined") Object.assign(module.exports, {parseAnswer, parseInjuries, parseName, findExercise, coachReply, planEdit, extractTags, parseGoalsAll, parseDaysRange, parsePriorities});
+</script>
+
+<!-- ===================== APP UI ===================== -->
+<script>
+let gymKey = "flexappeal";
+let seed = 0;
+let stage = "intro";
+let mode = "quiz";
+const answers = {name:"", goal:null, experience:null, days:null, length:null, injuries:[], split:"auto", customDays:null, goalExtras:[], age:null, recovery:null, context:[], priorities:null, parq:null, lifts:{}};
+let plan = null;
+let busy = false;
+let history = [];
+let slotOffsets = {};
+
+const STORE = () => "smartbell:" + gymKey;
+const WAIVER_VERSION = "2026-07-10.1";
+function saveState(){
+  try{ localStorage.setItem(STORE(), JSON.stringify({v:2, ts: Date.now(), answers, seed, plan, history: history.slice(-16)})); }catch(e){}
+}
+function clearState(){ try{ localStorage.removeItem(STORE()); }catch(e){} }
+function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem(STORE()) || "null");
+    if(!s || s.v !== 2 || !s.plan || !s.plan.days || !s.answers || !s.answers.goal) return null;
+    if(Date.now() - (s.ts || 0) > 24*60*60*1000){ clearState(); return null; } // kiosk/shared-device expiry
+    return s;
+  }catch(e){}
+  return null;
+}
+
+const $ = id => document.getElementById(id);
+const chatEl = () => $(mode==="dash" ? "dockChat" : "chat");
+const repliesEl = () => $(mode==="dash" ? "dockReplies" : "replies");
+
+function applyGym(){
+  const gym = GYMS[gymKey];
+  document.documentElement.style.setProperty("--accent", gym.accent);
+  document.documentElement.style.setProperty("--accent-dark", gym.accentDark);
+  $("gymLogo").textContent = gym.logo;
+  $("gymName").textContent = gym.name;
+  $("dockAvatar").textContent = gym.logo;
+}
+
+
+
+function scrollDown(){ const c = chatEl(); c.scrollTop = c.scrollHeight; }
+
+function addMsg(html, who, wide){
+  const gym = GYMS[gymKey];
+  const div = document.createElement("div");
+  div.className = "msg " + who + (wide ? " wide" : "");
+  div.innerHTML = (who==="bot" ? `<div class="avatar">${gym.logo}</div>` : "") + `<div class="bubble">${html}</div>`;
+  chatEl().appendChild(div);
+  scrollDown();
+  return div;
+}
+
+function setReplies(list){
+  const box = repliesEl();
+  box.innerHTML = "";
+  (list||[]).forEach(r=>{
+    const b = document.createElement("button");
+    b.className = "qr" + (r.primary ? " primary" : "");
+    b.textContent = r.l;
+    b.onclick = ()=>{ if(!busy) handleUser(r.v !== undefined ? r.v : r.l, r.l); };
+    box.appendChild(b);
+  });
+}
+
+function notifyFab(){
+  if(mode==="dash" && !$("dock").classList.contains("open")) $("fabDot").style.display = "block";
+}
+
+function botSay(html, opts={}){
+  return new Promise(res=>{
+    busy = true;
+    setReplies([]);
+    const typing = addMsg('<span class="typing"><span></span><span></span><span></span></span>', "bot");
+    setTimeout(()=>{
+      typing.querySelector(".bubble").innerHTML = html;
+      if(opts.wide) typing.classList.add("wide");
+      scrollDown();
+      busy = false;
+      if(opts.replies) setReplies(opts.replies);
+      notifyFab();
+      res();
+    }, opts.delay ?? (450 + Math.min(html.length*3, 700)));
+  });
+}
+
+/* ---------- quiz ---------- */
+const QUIZ = {
+  goal: {
+    ask: () => `First things first — what's your <b>main goal</b> right now?`,
+    replies: [{l:"Build muscle",v:"build muscle"},{l:"Get stronger",v:"get stronger"},{l:"Lose fat",v:"lose fat"},{l:"Mobility & flexibility",v:"mobility"},{l:"Athletic performance",v:"athletic performance"},{l:"Endurance",v:"endurance"},{l:"General fitness",v:"general fitness"}],
+    confirm: v => ({muscle:"Build muscle — love it. Let's add some size.",strength:"Getting stronger it is. We'll focus on the big lifts.",fatloss:"Fat loss — we'll keep the intensity up and rest short.",mobility:"Mobility and flexibility — underrated and life-changing. We'll strengthen you through a full range of motion and cap every session with mobility work.",athletic:"Athletic performance — explosive strength plus conditioning. Let's build an athlete.",endurance:"Muscular endurance — higher reps, shorter rest. Your engine is about to get bigger.",general:"General fitness — the best goal there is. Feeling good, moving well."}[v])
+  },
+  experience: {
+    ask: () => `How experienced are you with training? Be honest — I'll match the plan to you.`,
+    replies: [{l:"Beginner",v:"beginner"},{l:"Intermediate",v:"intermediate"},{l:"Advanced",v:"advanced"}],
+    confirm: v => ({beginner:"Perfect — I'll keep the movements simple and effective. Everyone starts here.",intermediate:"Nice, some miles under your belt. I'll give you a bit more to work with.",advanced:"An experienced lifter — I'll include the heavier barbell work."}[v])
+  },
+  days: {
+    ask: () => `How many days a week can you realistically train? Anywhere from 1 to 7 — consistency beats volume every time.`,
+    replies: [{l:"1",v:"1"},{l:"2",v:"2"},{l:"3",v:"3"},{l:"4",v:"4"},{l:"5",v:"5"},{l:"6",v:"6"},{l:"7",v:"7"}],
+    confirm: v => v===1 ? `One day a week — then we'll make it count with one full-body session. Something always beats nothing.` : v<=3 ? `${v} days — great. Full-body sessions will make every one count.` : v===4 ? `4 days — perfect for an upper/lower split.` : v===5 ? `5 days — we'll run a push/pull/legs style week.` : v===6 ? `6 days — push/pull/legs, twice through. Sleep and food officially become part of the program.` : `All 7 — respect! I'm building in an active-recovery day so you keep progressing without burning out.`
+  },
+  length: {
+    ask: () => `And how long is a typical session for you? Tell me anything — "20 minutes", "about an hour", whatever's honest.`,
+    replies: [{l:"30 min",v:"30 minutes"},{l:"45 min",v:"45 minutes"},{l:"60 min",v:"60 minutes"},{l:"90 min",v:"90 minutes"}],
+    confirm: v => `Got it — about ${v} minutes per session. That gives us ${lenCount(v)} exercises per training day.`
+  },
+  parq: {
+    ask: () => `Quick <b>safety check</b> first — do any of these apply to you: a heart condition, chest pain or dizziness during activity, pregnancy, or a doctor's restriction on exercise?`,
+    replies: [{l:"None of these",v:"none of these",primary:true},{l:"Yes, one applies",v:"yes one applies"}],
+    confirm: v => v === "clear" ? `Good to go.` : ``
+  },
+  age: {
+    ask: () => `Roughly what age range are you in? This tunes your volume, progression pace, and recovery targets.`,
+    replies: [{l:"Under 40",v:"under 40"},{l:"40–59",v:"forties"},{l:"60+",v:"60 plus"}],
+    confirm: v => ({"<40":"Got it.","40-59":"Got it — we'll give recovery a bit more respect from here on.","60+":"Great — I'll follow older-adult strength guidelines: the same serious training, smarter dosing, with reps progressed before load."}[v])
+  },
+  recovery: {
+    ask: () => `And how's your recovery lately — sleep and stress?`,
+    replies: [{l:"Sleeping well, low stress",v:"sleeping well and low stress"},{l:"So-so",v:"so so"},{l:"Poor sleep / high stress",v:"poor sleep and high stress"}],
+    confirm: v => ({good:"Excellent — full training dose it is.",ok:"Noted — we'll keep an eye on fatigue as you go.",poor:"Thanks for the honesty — I'll trim volume about 20% so you keep progressing without digging a recovery hole. We'll add it back when sleep improves."}[v])
+  },
+  priorities: {
+    ask: () => `Anything you want to <b>prioritize</b>? Lagging muscle groups you'd like to bring up — they'll go first in each session with extra volume. Tap or tell me.`,
+    replies: []
+  },
+  injuries: {
+    ask: () => `Almost done. Does anything <b>hurt or need working around</b>? Knees, shoulders, lower back, hips, wrists, elbows, ankles, neck — tap below or just tell me.`,
+    replies: []
+  },
+  name: { ask: () => `Last thing — what should I call you?` },
+  waiver: {
+    ask: () => `Thanks! Quick formality: this plan is <b>general fitness guidance, not medical advice</b>. Train within your limits and ask ${GYMS[gymKey].shortName} staff if you're unsure about any exercise. Sound good?`,
+    replies: [{l:"I understand ✓",v:"I understand",primary:true}]
+  }
+};
+
+function priorityReplies(){
+  const all = [["chest","Chest"],["back","Back"],["shoulders","Shoulders"],["quads","Quads"],["hams","Hams & Glutes"],["biceps","Biceps"],["triceps","Triceps"],["core","Core"]];
+  const cur = answers.priorities || [];
+  const opts = all.filter(([v])=>!cur.includes(v)).slice(0,5).map(([v,l])=>({l, v: l.toLowerCase()}));
+  if(cur.length) opts.push({l:"That's everything ✓", v:"that's everything", primary:true});
+  else opts.push({l:"No priority — balanced", v:"none", primary:true});
+  return opts;
+}
+
+function injuryReplies(){
+  const all = [["knee","Knees"],["shoulder","Shoulders"],["back","Lower back"],["hip","Hips"],["wrist","Wrists"],["elbow","Elbows"],["ankle","Ankles"],["neck","Neck"]];
+  const opts = all.filter(([v])=>!answers.injuries.includes(v)).slice(0,5).map(([v,l])=>({l,v:l.toLowerCase()}));
+  if(answers.injuries.length) opts.push({l:"That's everything ✓",v:"that's everything",primary:true});
+  else opts.push({l:"No limitations",v:"none",primary:true});
+  return opts;
+}
+
+async function askStage(s){
+  stage = s;
+  const q = QUIZ[s];
+  await botSay(q.ask(), {replies: s==="injuries" ? injuryReplies() : (s==="priorities" ? priorityReplies() : q.replies)});
+}
+
+function logWaiver(){
+  try{
+    fetch("/.netlify/functions/waiver", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        gym: "flexappeal",
+        waiverVersion: WAIVER_VERSION,
+        firstName: answers.name,
+        parq: answers.parq,
+        ageBand: answers.age,
+        injuries: answers.injuries
+      })}).catch(()=>{});
+  }catch(e){}
+}
+
+function addNote(n){
+  n = String(n).trim().slice(0, 140);
+  if(!n) return;
+  answers.context = answers.context || [];
+  if(answers.context.some(x => x.toLowerCase() === n.toLowerCase())) return;
+  answers.context.push(n);
+  if(answers.context.length > 10) answers.context.shift();
+}
+
+async function handleUser(value, label){
+  if(busy) return;
+  const typed = label === undefined;
+  addMsg(escapeHtml(label !== undefined ? label : value), "user");
+  $("msgIn").value = ""; $("dockIn").value = "";
+  // remember rich free-text quiz answers as member context
+  if(mode === "quiz" && typed && value.trim().length > 20 && !["name","waiver","building"].includes(stage)){
+    addNote(value);
+  }
+
+  if(stage === "plan"){
+    const r = coachReply(value, {plan, answers, gym: GYMS[gymKey]});
+    const lastA = history.length ? history[history.length-1] : null;
+    const awaitingAnswer = lastA && lastA.role === "assistant" && /\?\s*$/.test(lastA.content.trim());
+    if(r.action && !(r.action === "edit" && awaitingAnswer)){
+      if(r.action === "edit"){
+        const msg = applyEdit(r.edit);
+        await botSay(msg || "Done — dashboard updated.");
+        setReplies(planReplies());
+        return;
+      }
+      await botSay(r.html);
+      if(r.action === "shuffle"){ shufflePlan(); setReplies(planReplies()); }
+      if(r.action === "restart"){ startOver(); }
+      if(r.action === "print"){ setTimeout(()=>window.print(), 400); setReplies(planReplies()); }
+      return;
+    }
+    busy = true; setReplies([]);
+    const typing = addMsg('<span class="typing"><span></span><span></span><span></span></span>', "bot");
+    let html;
+    try {
+      const raw = await askLLM(value);
+      const parsed = extractTags(raw);
+      history.push({role:"user",content:value},{role:"assistant",content:parsed.reply});
+      if(history.length > 16) history = history.slice(-16);
+      html = escapeHtml(parsed.reply).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+      if(parsed.edit){
+        if(parsed.edit.notes){ parsed.edit.notes.forEach(addNote); delete parsed.edit.notes; }
+        if(Object.keys(parsed.edit).length){
+          const m = applyEdit(parsed.edit);
+          if(m) html += (html ? "<br><br>" : "") + m;
+        }
+      }
+    } catch(e) {
+      html = (r.action === "edit") ? (applyEdit(r.edit) || "Done — dashboard updated.") : r.html;
+    }
+    typing.querySelector(".bubble").innerHTML = html;
+    scrollDown(); busy = false; notifyFab();
+    setReplies(planReplies());
+    saveState();
+    return;
+  }
+
+  if(stage === "priorities"){
+    const p = parsePriorities(value);
+    if(!p){ await botSay(`Which muscles should I emphasize — chest, back, shoulders, quads, hams, biceps, triceps, core? Or "none" to keep it balanced.`, {replies: priorityReplies()}); return; }
+    answers.priorities = answers.priorities || [];
+    if(p.done && answers.priorities.length){ await botSay(`Locked in — ${answers.priorities.map(m=>MUSCLE_NAMES[m]).join(" and ")} go first with extra volume.`); return next("injuries"); }
+    if(p.none){ answers.priorities = []; await botSay(`Balanced across the board it is.`); return next("injuries"); }
+    let added = false;
+    p.list.forEach(m => { if(!answers.priorities.includes(m)){ answers.priorities.push(m); added = true; } });
+    if(added){
+      if(answers.priorities.length >= 4){ await botSay(`That's a lot of priorities — I'll emphasize all of them, but remember: when everything is a priority, nothing is. Moving on!`); return next("injuries"); }
+      await botSay(`Noted — ${answers.priorities.map(m=>MUSCLE_NAMES[m]).join(" and ")}. Any others?`, {replies: priorityReplies()});
+    } else {
+      await botSay(`Already on the list. Any others?`, {replies: priorityReplies()});
+    }
+    return;
+  }
+
+  if(stage === "injuries"){
+    const p = parseInjuries(value);
+    if(!p){ await botSay(`Just tell me what's bothering you — knees, shoulders, lower back, hips, wrists, elbows, ankles, neck — or "none" if you're all good.`, {replies: injuryReplies()}); return; }
+    if(p.none){ answers.injuries = []; await botSay(`Full range of exercises it is.`); return next("name"); }
+    if(p.done && answers.injuries.length){ await botSay(`Noted — I'll work around your ${answers.injuries.map(i=>INJ_LABEL[i]).join(" and ")}.`); return next("name"); }
+    let added = false;
+    p.list.forEach(i=>{ if(!answers.injuries.includes(i)){ answers.injuries.push(i); added = true; } });
+    if(added){
+      if(answers.injuries.length >= 6){ await botSay(`Got it — I'll pick joint-friendly options across the board.`); return next("name"); }
+      await botSay(`Noted. Anything else?`, {replies: injuryReplies()});
+    } else {
+      await botSay(`Already got that one. Anything else?`, {replies: injuryReplies()});
+    }
+    return;
+  }
+
+  if(stage === "name"){
+    const n = parseName(value);
+    if(!n){ await botSay(`Just a first name works!`); return; }
+    answers.name = n;
+    return next("waiver");
+  }
+
+  if(stage === "waiver"){
+    const v = parseAnswer("waiver", value);
+    if(!v){ await botSay(`I just need a quick "I understand" before I build your plan.`, {replies: QUIZ.waiver.replies}); return; }
+    answers.waiverVersion = WAIVER_VERSION;
+    answers.waiverAcceptedAt = new Date().toISOString();
+    logWaiver();
+    return buildPlan();
+  }
+
+  if(stage === "goal"){
+    const gs = parseGoalsAll(value);
+    if(gs.length){
+      answers.goal = gs[0];
+      answers.goalExtras = gs.slice(1);
+      let msg = QUIZ.goal.confirm(gs[0]);
+      if(answers.goalExtras.length) msg += ` And I heard the ${answers.goalExtras.map(g=>GOALS[g].label.toLowerCase()).join(" and ")} part too — that'll shape your finishers and exercise picks.`;
+      await botSay(msg);
+      return next(answers.parq ? "experience" : "parq");
+    }
+    return quizLLM(value);
+  }
+  if(stage === "days"){
+    const range = parseDaysRange(value);
+    if(range){
+      answers.days = range.hi;
+      await botSay(`${range.lo}–${range.hi} days — I'll build the full ${range.hi}-day plan; on a ${range.lo}-day week, just skip the last session. Nothing lost.`);
+      return next("length");
+    }
+  }
+  if(stage === "parq"){
+    const pv = parseAnswer("parq", value);
+    if(pv === null){ await botSay(`Just to be safe — does any of those apply to you? A simple yes or no works.`, {replies: QUIZ.parq.replies}); return; }
+    if(pv === "flagged"){
+      answers.parq = "flagged";
+      await botSay(`Thanks for telling me — that matters. <b>Please get the go-ahead from your doctor before starting a new program.</b> Once you're cleared, come back and I'll build your plan — a ${GYMS[gymKey].shortName} trainer can also help apply your doctor's guidance. If you ever feel chest pain, faintness, or severe shortness of breath while exercising, stop and call 911.`, {replies: [{l:"My doctor has cleared me",v:"my doctor has cleared me",primary:true},{l:"Start over",v:"start over quiz"}]});
+      stage = "parqhold";
+      return;
+    }
+    answers.parq = "clear";
+    await botSay(`Good to go.`);
+    return next("experience");
+  }
+  if(stage === "parqhold"){
+    const t = value.toLowerCase();
+    if(t.includes("cleared") || t.includes("clearance") || t.includes("doctor")){
+      answers.parq = "attested";
+      addNote("Member attests to medical clearance from their doctor");
+      await botSay(`Great — noted that you have your doctor's clearance. Let's keep it sensible as we go.`);
+      return next("experience");
+    }
+    if(t.includes("start over")){ startOver(); return; }
+    await botSay(`Take your time — I'll be here. Come back once your doctor gives the green light, or tap below if you already have it.`, {replies: [{l:"My doctor has cleared me",v:"my doctor has cleared me",primary:true},{l:"Start over",v:"start over quiz"}]});
+    return;
+  }
+  const v = parseAnswer(stage, value);
+  if(v === null){
+    return quizLLM(value);
+  }
+  if(stage === "age" && v === "minor"){
+    await botSay(`SmartBell is designed for members <b>16 and up</b>. Ask a parent or guardian and a ${GYMS[gymKey].shortName} staff member to help set up training that's right for you — they'll take great care of you.`, {replies: [{l:"Start over",v:"start over quiz"}]});
+    stage = "minorhold";
+    return;
+  }
+  if(stage === "minorhold"){ if(String(value).toLowerCase().includes("start over")) startOver(); return; }
+  answers[stage] = v;
+  await botSay(QUIZ[stage].confirm(v));
+  const order = ["goal","parq","experience","days","length","age","recovery","priorities","injuries"];
+  const idx = order.indexOf(stage);
+  return next(order[idx+1]);
+}
+
+function next(s){ return askStage(s); }
+
+/* ---------- dashboard ---------- */
+async function buildPlan(){
+  stage = "building";
+  const gym = GYMS[gymKey];
+  await botSay(`Perfect, ${answers.name}. Give me a second — I'm checking ${gym.name}'s equipment and building your week…`, {delay: 500});
+  await new Promise(r=>setTimeout(r, 1100));
+  enterDash();
+}
+
+function enterDash(regen = true, restored = false){
+  if(regen || !plan) plan = generatePlan(answers, GYMS[gymKey], seed);
+  mode = "dash"; stage = "plan"; slotOffsets = {};
+  if(!restored) history = [];
+  $("quizView").style.display = "none";
+  $("dash").style.display = "block";
+  $("chatFab").style.display = "flex";
+  renderDash([0]);
+  $("dockChat").innerHTML = "";
+  botSay(restored
+    ? `Welcome back, ${answers.name}! Your plan is saved right here. Ask me anything.`
+    : `That's your plan, ${answers.name}! Ask me anything — how to do an exercise, what weight to start with, rest, nutrition. I'm right here.`,
+    {replies: restored ? [...planReplies(), {l:`Not ${answers.name}? Start fresh`, v:"start over"}] : planReplies(), delay: 400});
+  if(window.matchMedia("(min-width: 900px)").matches){ $("dock").classList.add("open"); $("fabDot").style.display = "none"; }
+  saveState();
+}
+
+const SWAP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+
+function renderDash(openList){
+  const gym = GYMS[gymKey];
+  let open = openList;
+  if(!open){
+    open = Array.from(document.querySelectorAll("#dash .day")).map((el,i)=>el.classList.contains("open")?i:-1).filter(i=>i>=0);
+    if(!open.length) open = [0];
+  }
+  const openSet = new Set(open);
+  const g = GOALS[answers.goal];
+  const injTxt = answers.injuries.length ? answers.injuries.map(i=>INJ_LABEL[i]).join(", ") : null;
+  $("dash").innerHTML = `
+    <div class="dashhead">
+      <div class="badge">PLAN READY</div>
+      <h1>${answers.name}'s ${answers.days}-Day Plan</h1>
+      <div class="meta">
+        <span class="chip2">${g.label}</span>
+        <span class="chip2">${answers.days}×/week</span>
+        ${answers.split && answers.split!=="auto" ? `<span class="chip2">${SPLIT_NAMES[answers.split]}</span>` : ""}
+        ${(answers.goalExtras||[]).map(x=>`<span class="chip2">+ ${GOALS[x].label}</span>`).join("")}
+        ${answers.recovery==="poor" ? `<span class="chip2">Volume trimmed · recovery</span>` : ""}
+        ${(answers.priorities && answers.priorities.length) ? `<span class="chip2">Priority: ${answers.priorities.map(m=>MUSCLE_NAMES[m]).join(" + ")}</span>` : ""}
+        <span class="chip2">~${answers.length} min</span>
+        ${injTxt?`<span class="chip2">Protecting: ${injTxt}</span>`:""}
+      </div>
+      ${(answers.context && answers.context.length) ? `<div class="ctxline">Your coach remembers: ${answers.context.slice(0,3).map(n=>escapeHtml(n.length>60?n.slice(0,58)+"…":n)).join(" · ")}</div>` : ""}
+    </div>
+    <div class="summary">${plan.warmup} Tap the arrows to swap any exercise you don't like.</div>
+    ${plan.days.map((d,i)=>`
+      <div class="day ${openSet.has(i)?"open":""}">
+        <div class="day-h" role="button" tabindex="0" aria-expanded="${openSet.has(i)?"true":"false"}" onclick="this.parentElement.classList.toggle('open'); this.setAttribute('aria-expanded', this.parentElement.classList.contains('open'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+          <div class="num">${i+1}</div>
+          <div><div class="t">${d.title}</div><div class="s">${d.exercises.length} exercises${d.finisher?" + finisher":""}</div></div>
+          <div class="chev">▾</div>
+        </div>
+        <div class="day-b">
+          ${d.exercises.map((e,j)=>`
+            <div class="ex">
+              <span class="i">${j+1}</span>
+              <span class="exmain" role="button" tabindex="0" onclick="showEx(this.dataset.ex)" data-ex="${e.name}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" aria-label="Details for ${e.name}"><span class="n">${e.name}</span><div class="eq">${e.eq}${(answers.lifts||{})[e.name.toLowerCase()] ? ` · <span class="last">last: ${(answers.lifts)[e.name.toLowerCase()].weight}×${(answers.lifts)[e.name.toLowerCase()].reps}</span>` : ""}</div></span>
+              <span class="sr">${e.sets} × ${e.reps}<span class="rest">rest ${e.rest} · RIR ${e.rir||"1–3"}</span></span>
+              <button class="swap" title="Swap this exercise" aria-label="Swap ${e.name} for a different exercise" onclick="swapEx(${i},${j})">${SWAP_SVG}</button>
+            </div>`).join("")}
+          ${d.finisher?`<div class="note">Finisher: ${d.finisher}</div>`:""}
+        </div>
+      </div>`).join("")}
+    <div class="prognote"><b>How to progress over the next 4 weeks:</b><br>${plan.progression}</div>
+    <div class="upsell">${gym.upsells[answers.goal]}</div>
+    ${feat("trainerReferral") ? `<a class="cta" href="${gym.booking.url}" target="_blank" rel="noopener" onclick="trackReferral()">${gym.booking.label}</a><div style="text-align:center;font-size:11px;color:var(--muted);margin-top:7px">${gym.booking.desk}</div>` : ""}
+    ${feat("promoCards") ? promoHtml() : ""}
+    ${feat("leadCapture") ? leadHtml() : ""}
+    <div class="gymfooter"><b>${gym.name}</b><br>${gym.address}<br>${gym.phone} · Open 24/7 · Staffed Mon–Fri 7–5, Sat 7–1</div>
+    <div class="dashactions">
+      <button class="btn ghost" onclick="askTrainer()">Ask a trainer</button>
+      <button class="btn ghost" onclick="shufflePlan()">Shuffle all</button>
+      <button class="btn ghost" onclick="window.print()">Print / PDF</button>
+      <button class="btn ghost" onclick="startOver()">Retake quiz</button>
+    </div>`;
+}
+
+function doSwap(di, ei){
+  const gym = GYMS[gymKey];
+  const d = plan.days[di];
+  const cur = d.exercises[ei];
+  const def = EXERCISES.find(e=>e.n===cur.name);
+  if(!def) return null;
+  const p = pool(gym, answers.injuries||[], answers.experience||"beginner");
+  const used = new Set(d.exercises.map(e=>e.name));
+  // same muscle AND same role (compound↔compound, isolation↔isolation) so the swap preserves the training effect
+  // regions already covered by OTHER exercises in this day (so the swap complements, not duplicates)
+  const otherRegions = new Set(d.exercises.filter((_,i)=>i!==ei).map(x=>regionOf(x.name)));
+  const rank = list => {
+    const fresh = list.filter(e => !otherRegions.has(regionOf(e.n)));
+    return (fresh.length ? fresh : list).sort((a,b)=>b.pri-a.pri);
+  };
+  let cands = rank(p.filter(e=>e.m===def.m && e.t===def.t && !used.has(e.n)));
+  if(!cands.length) cands = rank(p.filter(e=>e.m===def.m && !used.has(e.n)));
+  if(!cands.length) return null;
+  const key = di+"-"+ei;
+  const nxt = cands[(slotOffsets[key]||0) % cands.length];
+  slotOffsets[key] = (slotOffsets[key]||0) + 1;
+  const g = GOALS[answers.goal];
+  const scheme = nxt.t==="c" ? g.c : g.i;
+  d.exercises[ei] = {name:nxt.n, sets:scheme.sets, reps:scheme.reps, rest:scheme.rest, eq: nxt.eq.length ? nxt.eq.map(q=>EQ_LABEL[q]).join(" + ") : "Bodyweight", compound: nxt.t==="c"};
+  return nxt.n;
+}
+
+function swapEx(di, ei){
+  const nxt = doSwap(di, ei);
+  if(!nxt){ showToast("That's the only option for this muscle here"); return; }
+  renderDash();
+  showToast(`Swapped in ${nxt}`);
+  saveState();
+}
+
+// Apply a coach-driven edit to the live plan; returns confirmation HTML
+function applyEdit(edit){
+  const gym = GYMS[gymKey];
+  const msgs = [];
+  if(edit.swap){
+    const target = findExercise(edit.swap, plan);
+    let done = false;
+    if(target){
+      for(let di = 0; di < plan.days.length && !done; di++){
+        const ei = plan.days[di].exercises.findIndex(e=>e.name===target.n);
+        if(ei >= 0){
+          const repl = doSwap(di, ei);
+          if(repl){ msgs.push(`Swapped <b>${target.n}</b> → <b>${repl}</b> in ${plan.days[di].title}.`); done = true; }
+          else { msgs.push(`<b>${target.n}</b> is the only solid option for that muscle with our equipment, so I left it in place.`); done = true; }
+        }
+      }
+    }
+    if(!done) msgs.push(`I couldn't find "${escapeHtml(edit.swap)}" in your current plan — tell me the exercise name as it appears on your dashboard.`);
+  }
+  if(edit.log){
+    answers.lifts = answers.lifts || {};
+    const key = edit.log.name.toLowerCase();
+    const prev = answers.lifts[key];
+    answers.lifts[key] = {name: edit.log.name, weight: edit.log.weight, reps: edit.log.reps, date: new Date().toISOString().slice(0,10)};
+    let m = `Logged: <b>${escapeHtml(edit.log.name)} ${edit.log.weight} × ${edit.log.reps}</b>. It's on your dashboard now.`;
+    if(prev && prev.weight < edit.log.weight) m += ` Up from ${prev.weight} × ${prev.reps} — that's progress.`;
+    else if(prev && prev.weight === edit.log.weight && prev.reps < edit.log.reps) m += ` Same weight, ${edit.log.reps - prev.reps} more rep${edit.log.reps-prev.reps>1?"s":""} than last time — that counts.`;
+    msgs.push(m);
+    const onlyLog = !(edit.days || edit.length || edit.goal || edit.split || edit.custom || edit.swap || edit.extras || edit.extras_add || edit.priorities || edit.priorities_add);
+    if(onlyLog){ renderDash(); saveState(); showToast("Lift logged"); return msgs.join("<br>"); }
+  }
+  let prioAdded = [];
+  if(edit.priorities_add || edit.priorities){
+    const list = (edit.priorities_add || edit.priorities).filter(m => MUSCLES.includes(m));
+    answers.priorities = answers.priorities || [];
+    list.forEach(m => { if(!answers.priorities.includes(m)){ answers.priorities.push(m); prioAdded.push(m); } });
+    if(prioAdded.length) msgs.push(`Prioritizing <b>${prioAdded.map(m=>MUSCLE_NAMES[m]).join(" and ")}</b> — they'll go first each session with an extra set.`);
+    else msgs.push(`Those muscles are already prioritized.`);
+  }
+  let extrasAdded = [];
+  if(edit.extras_add || edit.extras){
+    const list = edit.extras_add || edit.extras;
+    answers.goalExtras = answers.goalExtras || [];
+    list.forEach(g => {
+      if(GOALS[g] && g !== answers.goal && !answers.goalExtras.includes(g)){
+        answers.goalExtras.push(g);
+        extrasAdded.push(g);
+      }
+    });
+    if(extrasAdded.length){
+      msgs.push(`Added <b>${extrasAdded.map(g=>GOALS[g].label.toLowerCase()).join(" and ")}</b> as a secondary focus — you'll see it in your plan chips, finishers, and exercise picks.`);
+    } else {
+      msgs.push(`That focus is already part of your plan.`);
+    }
+  }
+  if(edit.days || edit.length || edit.goal || edit.split || edit.custom || extrasAdded.length || prioAdded.length){
+    if(edit.days) answers.days = edit.days;
+    if(edit.custom){
+      answers.split = "custom";
+      answers.customDays = edit.custom;
+      answers.days = edit.custom.length;
+    } else if(edit.split){
+      answers.split = edit.split;
+      answers.customDays = null;
+      if(edit.split === "ppl" && answers.days < 3 && !edit.days){ answers.days = 3; msgs.push(`Bumped you to 3 days so the push/pull/legs rotation is complete.`); }
+      if(edit.split === "antpost" && answers.days < 2 && !edit.days){ answers.days = 2; msgs.push(`Set you to 2 days so you get one anterior and one posterior session.`); }
+    }
+    if(edit.length) answers.length = edit.length;
+    if(edit.goal) answers.goal = edit.goal;
+    slotOffsets = {};
+    plan = generatePlan(answers, gym, seed);
+    msgs.push(`Done — your plan is now <b>${answers.days} day${answers.days>1?"s":""}/week</b> on a <b>${SPLIT_NAMES[answers.split||"auto"]} split</b>, ~${answers.length} min sessions, goal: ${GOALS[answers.goal].label.toLowerCase()}. Your dashboard is updated.`);
+  }
+  renderDash([0]);
+  showToast("Plan updated");
+  saveState();
+  return msgs.join("<br>");
+}
+
+function shufflePlan(){
+  seed++; slotOffsets = {};
+  plan = generatePlan(answers, GYMS[gymKey], seed);
+  renderDash();
+  showToast("Fresh mix loaded");
+  saveState();
+}
+
+function planReplies(){
+  return [{l:"What can you help with?",v:"help"},{l:"What weight should I start with?",v:"what weight should I start with"},{l:"Warm-up tips",v:"how should I warm up"}];
+}
+
+function feat(k){
+  const g = GYMS[gymKey];
+  return !!(g.features && g.features[k]);
+}
+
+function promoHtml(){
+  const gym = GYMS[gymKey];
+  const list = (gym.promos || []).filter(p => !p.goals || p.goals.includes(answers.goal)).slice(0, 2);
+  if(!list.length) return "";
+  return list.map(p => `
+    <div class="promo">
+      <div class="body">
+        <h4>${escapeHtml(p.title)}</h4>
+        <p>${escapeHtml(p.body)}</p>
+        <span class="tag">${escapeHtml(p.cta)}</span>
+      </div>
+    </div>`).join("");
+}
+
+function leadHtml(){
+  if(answers.emailSaved) return `<div class="lead"><span class="ok">✓ Sent — check your inbox for your plan.</span></div>`;
+  return `
+    <div class="lead">
+      <p><b>Want your plan emailed to you?</b> Handy if you switch phones or want it on paper.</p>
+      <div class="row">
+        <label class="sr-only" for="leadEmail">Your email address</label>
+        <input type="email" id="leadEmail" placeholder="you@email.com" autocomplete="email" aria-label="Your email address">
+        <button onclick="submitLead()">Send it</button>
+      </div>
+      <label><input type="checkbox" id="leadConsent"> <span>Email me my plan, and let ${escapeHtml(GYMS[gymKey].shortName)} contact me about training and offers. You can unsubscribe any time. <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy</a>.</span></label>
+    </div>`;
+}
+
+function submitLead(){
+  const email = ($("leadEmail").value || "").trim();
+  const consent = $("leadConsent").checked;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ showToast("Enter a valid email"); return; }
+  if(!consent){ showToast("Please tick the box to consent"); return; }
+  fetch("/.netlify/functions/lead", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({gym: gymKey, email, consent: true, goal: answers.goal, days: answers.days, name: answers.name})}).catch(()=>{});
+  answers.emailSaved = true;
+  saveState();
+  renderDash();
+  showToast("Plan sent");
+}
+
+function trackReferral(){
+  fetch("/.netlify/functions/lead", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({gym: gymKey, event: "trainer_referral_click", goal: answers.goal})}).catch(()=>{});
+}
+
+function showEx(name){
+  const def = EXERCISES.find(e => e.n === name);
+  if(!def) return;
+  $("exName").textContent = def.n;
+  $("exEq").textContent = def.eq.length ? def.eq.map(q=>EQ_LABEL[q]).join(" + ") : "Bodyweight";
+  $("exCue").textContent = def.cue || "Ask a staff member to check your form on this one.";
+  const l = (answers.lifts || {})[def.n.toLowerCase()];
+  const lastEl = $("exLast");
+  if(l){ lastEl.textContent = `Last time: ${l.weight} × ${l.reps} (${l.date})`; lastEl.style.display = "block"; }
+  else lastEl.style.display = "none";
+  $("exVideo").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(def.n + " proper form technique");
+  $("exModal").classList.add("open");
+}
+function closeEx(){ $("exModal").classList.remove("open"); }
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeEx(); });
+
+function askTrainer(){
+  if(!$("dock").classList.contains("open")) toggleDock();
+  handleUser("How do I get help from a trainer here?");
+}
+
+function showToast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function toggleDock(){
+  const d = $("dock");
+  d.classList.toggle("open");
+  $("chatFab").setAttribute("aria-expanded", d.classList.contains("open") ? "true" : "false");
+  if(d.classList.contains("open")){ $("fabDot").style.display = "none"; setTimeout(scrollDown, 150); }
+}
+
+function startOver(){
+  clearState();
+  mode = "quiz"; stage = "intro"; seed = 0; plan = null; history = []; slotOffsets = {};
+  answers.goal = answers.experience = answers.days = answers.length = null;
+  answers.injuries = []; answers._injTouched = false; answers.split = "auto"; answers.customDays = null; answers.goalExtras = []; answers.age = null; answers.recovery = null; answers.context = []; answers.priorities = null; answers.parq = null; answers.lifts = {};
+  $("dash").style.display = "none";
+  $("chatFab").style.display = "none";
+  $("dock").classList.remove("open");
+  $("dockChat").innerHTML = ""; $("dockReplies").innerHTML = "";
+  $("quizView").style.display = "flex";
+  restartChat(false);
+}
+
+async function quizLLM(value){
+  busy = true; setReplies([]);
+  const typing = addMsg('<span class="typing"><span></span><span></span><span></span></span>', "bot");
+  let handled = false;
+  try{
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 12000);
+    const res = await fetch("/.netlify/functions/coach", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        mode: "quiz", gym: "flexappeal", stage,
+        profile: {goal: answers.goal, experience: answers.experience, days: answers.days, minutes: answers.length, age: answers.age, recovery: answers.recovery, injuries: answers.injuries, priorities: answers.priorities || []},
+        notes: answers.context || [],
+        history: [], message: value
+      }), signal: controller.signal});
+    clearTimeout(timer);
+    if(res.ok){
+      const d = await res.json();
+      if(d.reply && d.reply.trim()){
+        const parsed = extractTags(d.reply);
+        typing.querySelector(".bubble").innerHTML = escapeHtml(parsed.reply).replace(/\n/g,"<br>");
+        scrollDown();
+        if(parsed.edit){
+          const e = parsed.edit;
+          if(e.goal) answers.goal = e.goal;
+          if(e.extras) answers.goalExtras = e.extras.filter(g => g !== answers.goal);
+          if(e.experience) answers.experience = e.experience;
+          if(e.days) answers.days = e.days;
+          if(e.length) answers.length = e.length;
+          if(e.age) answers.age = e.age;
+          if(e.recovery) answers.recovery = e.recovery;
+          if(e.notes) e.notes.forEach(addNote);
+          if(e.priorities) answers.priorities = e.priorities;
+        }
+        handled = true;
+      }
+    }
+  }catch(err){}
+  busy = false;
+  if(!handled){
+    typing.querySelector(".bubble").innerHTML = `Hmm, I didn't quite catch that. ${QUIZ[stage].ask()}`;
+    scrollDown();
+    setReplies(stage === "injuries" ? injuryReplies() : (stage === "priorities" ? priorityReplies() : QUIZ[stage].replies));
+    return;
+  }
+  if(answers.goal && !answers.parq) return askStage("parq");
+  const order = ["goal","experience","days","length","age","recovery","priorities"];
+  const nextStage = order.find(s => answers[s] === null || answers[s] === undefined);
+  if(!nextStage) return askStage("injuries");
+  if(nextStage === "priorities") return askStage("priorities");
+  if(nextStage === stage){ setReplies(QUIZ[stage].replies); return; }
+  return askStage(nextStage);
+}
+
+async function askLLM(text){
+  const planBrief = plan.days.map(d=>d.title+": "+d.exercises.map(e=>e.name+" "+e.sets+"x"+e.reps).join("; ")+(d.finisher?" | Finisher: "+d.finisher:"")).join("\n");
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), 12000);
+  try{
+    const res = await fetch("/.netlify/functions/coach", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        mode: "coach", gym: "flexappeal",
+        profile: {goal: answers.goal, experience: answers.experience, days: answers.days, minutes: answers.length, age: answers.age, recovery: answers.recovery, injuries: answers.injuries, priorities: answers.priorities || []},
+        planBrief, notes: answers.context || [],
+        history, message: text
+      }), signal: controller.signal});
+    if(!res.ok) throw new Error("bad status");
+    const d = await res.json();
+    if(!d.reply || !d.reply.trim()) throw new Error("empty");
+    return d.reply.trim();
+  } finally { clearTimeout(timer); }
+}
+
+async function restartChat(isGymSwitch){
+  $("chat").innerHTML = "";
+  stage = "intro";
+  const gym = GYMS[gymKey];
+  await botSay(`Hey! Welcome to <b>${gym.name}</b>. I'm an <b>AI coach</b> (not a human trainer) — I'll ask you a few quick questions, then build you a personal training plan using the equipment we have here on the floor — Hammer Strength, free weights, cables, all of it. Takes about a minute.`, {delay: isGymSwitch?300:600});
+  await askStage("goal");
+}
+
+function escapeHtml(s){ const d=document.createElement("div"); d.textContent=String(s); return d.innerHTML; }
+
+$("sendBtn").onclick = ()=>{ const v=$("msgIn").value.trim(); if(v && !busy) handleUser(v); };
+$("msgIn").addEventListener("keydown", e=>{ if(e.key==="Enter"){ const v=$("msgIn").value.trim(); if(v && !busy) handleUser(v); } });
+$("dockSend").onclick = ()=>{ const v=$("dockIn").value.trim(); if(v && !busy) handleUser(v); };
+$("dockIn").addEventListener("keydown", e=>{ if(e.key==="Enter"){ const v=$("dockIn").value.trim(); if(v && !busy) handleUser(v); } });
+
+answers._injTouched = false;
+applyGym();
+(function boot(){
+  const saved = loadState();
+  if(saved){
+    Object.assign(answers, saved.answers);
+    seed = saved.seed || 0;
+    plan = saved.plan;
+    history = saved.history || [];
+    enterDash(false, true);
+  } else {
+    restartChat(false);
+  }
+})();
+</script>
+</body>
+</html>

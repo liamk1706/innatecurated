@@ -1,0 +1,307 @@
+{
+  "meta": {
+    "name": "SmartBell Evidence Ruleset",
+    "version": "1.0.0",
+    "updated": "2026-07-10",
+    "principles": [
+      "The AI never invents training recommendations; all numbers originate from this file.",
+      "Every rule carries evidence source IDs and a grade.",
+      "Systematic reviews, meta-analyses, and position stands outrank individual studies.",
+      "Where evidence conflicts, the 'tradeoff' field states the disagreement; the engine surfaces it instead of guessing.",
+      "Personalization happens by selecting among rules, never by leaving the rule ranges."
+    ],
+    "evidence_grades": {
+      "A": "Multiple meta-analyses / systematic reviews or major position stands in agreement",
+      "B": "At least one meta-analysis or consistent trial evidence; some uncertainty in magnitude or population",
+      "C": "Expert consensus, mechanistic reasoning, or extrapolation; flagged as a conservative default"
+    },
+    "rule_resolution": "Rules are evaluated most-specific-first (highest 'priority' wins). If no rule matches, use the variable's 'default'. Engine must clamp any computed value to the matched rule's min/max."
+  },
+
+  "sources": {
+    "pelland2025":    {"type": "meta-regression", "citation": "Pelland JC, Remmert JF, Robinson ZP, et al. The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains. Sports Medicine.", "year": 2025, "url": "https://link.springer.com/article/10.1007/s40279-025-02344-w", "topics": ["volume", "frequency"]},
+    "schoenfeld2017vol": {"type": "meta-analysis", "citation": "Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass. J Sports Sci.", "year": 2017, "topics": ["volume"]},
+    "schoenfeld2016freq": {"type": "meta-analysis", "citation": "Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy. Sports Med.", "year": 2016, "topics": ["frequency"]},
+    "schoenfeld2019freq": {"type": "meta-analysis", "citation": "Schoenfeld BJ, Grgic J, Krieger J. How many times per week should a muscle be trained? A volume-equated meta-analysis. J Sports Sci.", "year": 2019, "topics": ["frequency"]},
+    "grgic2018freq":  {"type": "meta-analysis", "citation": "Grgic J, Schoenfeld BJ, Davies TB, et al. Effect of resistance training frequency on gains in muscular strength. Sports Med.", "year": 2018, "topics": ["frequency", "strength"]},
+    "schoenfeld2017load": {"type": "meta-analysis", "citation": "Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res.", "year": 2017, "topics": ["rep_ranges", "intensity"]},
+    "lopez2021":      {"type": "network meta-analysis", "citation": "Lopez P, Radaelli R, Taaffe DR, et al. Resistance training load effects on muscle hypertrophy and strength gain. Med Sci Sports Exerc.", "year": 2021, "topics": ["rep_ranges", "intensity"]},
+    "refalo2023":     {"type": "meta-analysis", "citation": "Refalo MC, Helms ER, Trexler ET, et al. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy. Sports Med.", "year": 2023, "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9935748/", "topics": ["intensity"]},
+    "robinson2024":   {"type": "meta-regression", "citation": "Robinson ZP, Pelland JC, Remmert JF, et al. Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy. Sports Med.", "year": 2024, "url": "https://link.springer.com/article/10.1007/s40279-024-02069-2", "topics": ["intensity"]},
+    "grgic2022fail":  {"type": "meta-analysis", "citation": "Grgic J, Schoenfeld BJ, Orazem J, Sabol F. Effects of resistance training performed to repetition failure or non-failure on muscular strength and hypertrophy. J Sport Health Sci.", "year": 2022, "topics": ["intensity"]},
+    "grgic2018rest":  {"type": "systematic review", "citation": "Grgic J, Lazinica B, Mikulic P, et al. The effects of short versus long inter-set rest intervals in resistance training on measures of muscle hypertrophy / strength.", "year": 2018, "topics": ["rest"]},
+    "acsm2009":       {"type": "position stand", "citation": "American College of Sports Medicine. Progression models in resistance training for healthy adults (Ratamess et al.). Med Sci Sports Exerc.", "year": 2009, "topics": ["progression", "selection", "levels"]},
+    "williams2017":   {"type": "meta-analysis", "citation": "Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of periodized and non-periodized resistance training on maximal strength. Sports Med.", "year": 2017, "topics": ["progression", "levels"]},
+    "plotkin2022":    {"type": "randomized trial + review context", "citation": "Plotkin D, Coleman M, Van Every D, et al. Progressive overload without progressing load? Load vs repetition progression. PeerJ.", "year": 2022, "topics": ["progression"]},
+    "bell2023":       {"type": "Delphi consensus + scoping review", "citation": "Bell L, Nolan D, Immonen V, et al. Deloading practices in strength and physique sports: a Delphi consensus / scoping review.", "year": 2023, "topics": ["deload"]},
+    "coleman2024":    {"type": "randomized trial", "citation": "Coleman M, Burke R, Augustin F, et al. Gains in muscle strength and size with or without a one-week deload period.", "year": 2024, "topics": ["deload"]},
+    "morton2018":     {"type": "meta-analysis", "citation": "Morton RW, Murphy KT, McKellar SR, et al. Protein supplementation and resistance training-induced gains in muscle mass and strength. Br J Sports Med.", "year": 2018, "topics": ["recovery", "nutrition"]},
+    "helms2014":      {"type": "systematic review", "citation": "Helms ER, Zinn C, Rowlands DS, Brown SR. High-protein diets in resistance-trained, lean athletes during caloric restriction. Int J Sport Nutr Exerc Metab.", "year": 2014, "topics": ["fatloss", "nutrition"]},
+    "sardeli2018":    {"type": "meta-analysis", "citation": "Sardeli AV, Komatsu TR, Mori MA, et al. Resistance training prevents muscle loss induced by caloric restriction. Nutrients.", "year": 2018, "topics": ["fatloss"]},
+    "schumann2022":   {"type": "meta-analysis", "citation": "Schumann M, Feuerbacher JF, Sünkeler M, et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function. Sports Med.", "year": 2022, "topics": ["fatloss", "general", "cardio"]},
+    "walsh2021":      {"type": "consensus statement", "citation": "Walsh NP, Halson SL, Sargent C, et al. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. Br J Sports Med.", "year": 2021, "topics": ["recovery"]},
+    "who2020":        {"type": "guideline", "citation": "World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med.", "year": 2020, "topics": ["general"]},
+    "fragala2019":    {"type": "position statement", "citation": "Fragala MS, Cadore EL, Dorgo S, et al. Resistance training for older adults: NSCA position statement. J Strength Cond Res.", "year": 2019, "topics": ["older_adults"]},
+    "izquierdo2021":  {"type": "consensus statement", "citation": "Izquierdo M, Merchant RA, Morley JE, et al. International exercise recommendations in older adults (ICFSR expert consensus).", "year": 2021, "topics": ["older_adults"]},
+    "silbernagel2007": {"type": "randomized trial + clinical model", "citation": "Silbernagel KG, Thomeé R, et al. Pain-monitoring model in loading of painful tendons (acceptable pain <=3-5/10 that settles by next morning).", "year": 2007, "topics": ["injury"]},
+    "kassiano2023":   {"type": "systematic review", "citation": "Kassiano W, Costa B, Nunes JP, et al. Range of motion and muscle hypertrophy (full and lengthened-position ROM favored).", "year": 2023, "topics": ["selection"]}
+  },
+
+  "user_inputs": {
+    "goal":            {"values": ["hypertrophy", "strength", "fatloss", "general", "mobility", "athletic", "endurance"], "drives": ["volume", "rep_ranges", "intensity", "rest", "cardio", "progression"]},
+    "goal_extras":     {"values": "subset of goal values", "drives": ["finishers", "cardio", "selection_bias"]},
+    "experience":      {"values": ["beginner", "intermediate", "advanced"], "definition": {"beginner": "<6-12 months consistent RT", "intermediate": "1-3 years", "advanced": "3+ years near a plateau"}, "drives": ["volume", "intensity", "progression", "deload", "selection", "periodization"]},
+    "days_per_week":   {"values": "1-7", "drives": ["frequency", "split", "volume_distribution"]},
+    "session_minutes": {"values": "15-120", "drives": ["exercises_per_session", "rest_feasibility", "volume_cap"]},
+    "injuries":        {"values": ["knee", "shoulder", "back", "hip", "wrist", "elbow", "ankle", "neck"], "drives": ["exercise_exclusions", "substitutions", "intensity_caps", "referral_triggers"]},
+    "age_band":        {"values": ["<40", "40-59", "60+"], "status": "RECOMMENDED ADDITION to questionnaire", "drives": ["older_adult_rules", "progression_rate", "power_work", "recovery"]},
+    "recovery_score":  {"values": "sleep hours + subjective stress (1-5)", "status": "RECOMMENDED ADDITION", "drives": ["volume_adjustment", "deload_trigger", "autoregulation"]},
+    "equipment":       {"values": "gym config equipment list", "drives": ["selection", "substitutions"]}
+  },
+
+  "variables": {
+
+    "weekly_volume": {
+      "unit": "hard sets per muscle group per week (sets taken within ~0-4 RIR)",
+      "grade": "A",
+      "evidence": ["pelland2025", "schoenfeld2017vol"],
+      "rationale": "Meta-regression of 67 studies shows a positive volume dose-response for hypertrophy and strength with clear diminishing returns as weekly sets rise; minimal effective volume is low (~4 sets/wk produces most strength gain), while hypertrophy continues improving into the low-20s of weekly sets at a flattening rate.",
+      "tradeoff": "Higher volumes yield slightly more hypertrophy but cost time and recovery; per-session volume beyond ~11 fractional sets adds little. The engine should distribute volume across sessions rather than stacking it.",
+      "rules": [
+        {"priority": 10, "conditions": {"experience": "beginner"},                          "sets_min": 6,  "sets_max": 10, "sets_default": 8},
+        {"priority": 10, "conditions": {"experience": "intermediate"},                      "sets_min": 10, "sets_max": 16, "sets_default": 12},
+        {"priority": 10, "conditions": {"experience": "advanced"},                          "sets_min": 12, "sets_max": 20, "sets_default": 16},
+        {"priority": 20, "conditions": {"goal": "strength", "experience": "any"},           "sets_min": 6,  "sets_max": 12, "sets_default": 9, "note": "Strength dose-response plateaus earlier than hypertrophy; prioritize load and specificity over set count."},
+        {"priority": 20, "conditions": {"goal": "fatloss"},                                 "sets_min": 8,  "sets_max": 12, "sets_default": 10, "note": "In a caloric deficit, hold volume at the lower-middle of the range to protect recovery."},
+        {"priority": 30, "conditions": {"age_band": "60+"},                                 "sets_min": 4,  "sets_max": 10, "sets_default": 6, "evidence": ["fragala2019"]},
+        {"priority": 30, "conditions": {"recovery_score": "poor"},                          "modifier": "-20-30% of matched sets_default", "grade": "C"}
+      ],
+      "default": {"sets_min": 8, "sets_max": 12, "sets_default": 10}
+    },
+
+    "training_frequency": {
+      "unit": "sessions per muscle group per week",
+      "grade": "A",
+      "evidence": ["pelland2025", "schoenfeld2016freq", "schoenfeld2019freq", "grgic2018freq"],
+      "rationale": "When volume is equated, frequency has little independent effect on hypertrophy; frequency matters mainly as a tool to distribute volume into productive sessions. For strength, higher frequency of the specific lift shows benefit with diminishing returns.",
+      "tradeoff": "1x/week per muscle works if all volume fits in one quality session, but >8-11 sets per muscle per session yields diminishing per-session returns, so >=2x/week is preferred once weekly volume exceeds ~10 sets.",
+      "rules": [
+        {"priority": 10, "conditions": {"weekly_sets_per_muscle": "<=10"}, "frequency_min": 1, "frequency_max": 2, "frequency_default": 2},
+        {"priority": 10, "conditions": {"weekly_sets_per_muscle": ">10"},  "frequency_min": 2, "frequency_max": 4, "frequency_default": 2},
+        {"priority": 20, "conditions": {"goal": "strength"},               "frequency_min": 2, "frequency_max": 4, "frequency_default": 3, "applies_to": "the competition/main lifts, not every muscle"}
+      ],
+      "default": {"frequency_default": 2},
+      "engine_note": "This is why the split generator maps low day-counts to full-body and mid counts to upper/lower: it preserves >=2x/week per muscle."
+    },
+
+    "rep_ranges": {
+      "unit": "repetitions per set (with corresponding %1RM zone)",
+      "grade": "A",
+      "evidence": ["schoenfeld2017load", "lopez2021"],
+      "rationale": "Hypertrophy is similar across ~5-30+ reps when sets approach failure; maximal strength specifically requires heavy loading (>=~80% 1RM). Rep range is therefore chosen for the goal's specificity and practicality, not because moderate reps are magic.",
+      "tradeoff": "Very low reps raise joint/load stress and need long rests; very high reps are time-inefficient and unpleasant near failure. Moderate ranges are the practical default, with heavy work reserved for strength goals and experienced trainees.",
+      "rules": [
+        {"priority": 10, "conditions": {"goal": "hypertrophy", "exercise_type": "compound"},  "reps": "6-10"},
+        {"priority": 10, "conditions": {"goal": "hypertrophy", "exercise_type": "isolation"}, "reps": "8-15"},
+        {"priority": 10, "conditions": {"goal": "strength", "exercise_type": "compound"},     "reps": "3-6", "load": ">=80-85% 1RM", "gate": "experience != beginner"},
+        {"priority": 15, "conditions": {"goal": "strength", "experience": "beginner"},        "reps": "5-8", "note": "Technique-first heavy exposure; true 1-3RM work deferred."},
+        {"priority": 10, "conditions": {"goal": "strength", "exercise_type": "isolation"},    "reps": "6-10"},
+        {"priority": 10, "conditions": {"goal": "fatloss"},                                   "reps": "8-15", "note": "Loads stay challenging to signal muscle retention in a deficit."},
+        {"priority": 10, "conditions": {"goal": "endurance"},                                 "reps": "15-25"},
+        {"priority": 10, "conditions": {"goal": "general"},                                   "reps": "8-12"},
+        {"priority": 10, "conditions": {"goal": "mobility"},                                  "reps": "10-15", "note": "Full-ROM emphasis; load secondary.", "evidence": ["kassiano2023"]},
+        {"priority": 10, "conditions": {"goal": "athletic", "exercise_type": "compound"},     "reps": "4-8", "note": "Intent to move fast on every rep."},
+        {"priority": 30, "conditions": {"age_band": "60+"},                                   "reps": "8-15", "evidence": ["fragala2019"], "note": "Plus optional low-load power work at 40-60% moved fast."}
+      ],
+      "default": {"reps": "8-12"}
+    },
+
+    "intensity_rir": {
+      "unit": "repetitions in reserve (RIR) at set termination",
+      "grade": "A",
+      "evidence": ["robinson2024", "refalo2023", "grgic2022fail"],
+      "rationale": "Meta-regressions show hypertrophy improves modestly as sets approach failure (benefit concentrated ~0-5 RIR, with clear drop-off beyond ~4-5 RIR), while strength gains are similar across a wide RIR range. Training to absolute failure is not required and adds fatigue.",
+      "tradeoff": "Closer to failure = slightly more hypertrophy stimulus per set but more fatigue, worse technique, and harder recovery. Beginners underestimate RIR, so prescribed RIR must be more conservative for them.",
+      "rules": [
+        {"priority": 10, "conditions": {"experience": "beginner"},                        "rir": "2-4", "note": "Skill acquisition phase; RIR estimates are inaccurate early."},
+        {"priority": 10, "conditions": {"goal": "hypertrophy", "experience": "!beginner"}, "rir": "0-3", "typical": "1-2", "failure_allowed": "last set of isolation exercises only"},
+        {"priority": 10, "conditions": {"goal": "strength"},                              "rir": "2-4 on heavy compounds", "note": "Strength is RIR-insensitive; staying shy of failure preserves quality and frequency."},
+        {"priority": 10, "conditions": {"goal": "fatloss"},                               "rir": "1-3"},
+        {"priority": 10, "conditions": {"goal": "general"},                               "rir": "2-3"},
+        {"priority": 30, "conditions": {"age_band": "60+"},                               "rir": "2-4", "evidence": ["fragala2019"]},
+        {"priority": 30, "conditions": {"injury_flag_on_exercise": true},                 "rir": "3-4", "grade": "C"}
+      ],
+      "default": {"rir": "1-3"}
+    },
+
+    "rest_intervals": {
+      "unit": "seconds between working sets",
+      "grade": "B",
+      "evidence": ["grgic2018rest"],
+      "rationale": "Longer rests (>=2 min) allow greater volume-load per session and favor strength and hypertrophy on compound lifts versus <=60s. Short rests are acceptable for isolation work and when metabolic conditioning is itself the goal.",
+      "tradeoff": "Short rest saves session time but reduces per-set performance; if time is the constraint, prefer supersetting non-competing exercises over cutting compound rest.",
+      "rules": [
+        {"priority": 10, "conditions": {"exercise_type": "compound", "goal": "strength"},    "rest_s": [180, 300]},
+        {"priority": 10, "conditions": {"exercise_type": "compound"},                        "rest_s": [120, 180]},
+        {"priority": 10, "conditions": {"exercise_type": "isolation"},                       "rest_s": [60, 90]},
+        {"priority": 20, "conditions": {"goal": "fatloss", "exercise_type": "isolation"},    "rest_s": [30, 60], "note": "Density work acceptable; keep compounds >=90-120s."},
+        {"priority": 20, "conditions": {"goal": "endurance"},                                "rest_s": [30, 60]},
+        {"priority": 20, "conditions": {"session_minutes": "<=30"},                          "strategy": "superset antagonist pairs; keep compound rest >=90s", "grade": "C"}
+      ],
+      "default": {"rest_s": [90, 120]}
+    },
+
+    "exercise_selection": {
+      "grade": "B",
+      "evidence": ["acsm2009", "kassiano2023"],
+      "rationale": "No meta-analysis crowns specific exercises; principles with support are: multi-joint movements as the base (efficiency, functional carryover), each muscle trained through full ROM with some work in lengthened positions, and machine/free-weight equivalence for hypertrophy when effort and progression are matched.",
+      "tradeoff": "Free weights train stabilization and skill; machines allow safer effort near failure and are excellent for beginners, older adults, and injury work-arounds. Neither is universally superior.",
+      "rules": [
+        {"priority": 10, "rule": "order = compound_first_then_isolation", "already_implemented": true},
+        {"priority": 10, "rule": "each training day covers its split's movement patterns: squat/hinge/press/pull/carry-core as applicable"},
+        {"priority": 10, "rule": "selection restricted to gym equipment list", "already_implemented": true},
+        {"priority": 10, "rule": "injury flags exclude or substitute exercises (see injury_modifications)", "already_implemented": true},
+        {"priority": 20, "conditions": {"experience": "beginner"}, "rule": "bias toward machines and dumbbells over barbell variants for first exposures", "grade": "C"},
+        {"priority": 20, "conditions": {"goal": "mobility"},       "rule": "bias toward full-ROM variants (deep goblet squat, RDL, overhead work if shoulder-safe)", "evidence": ["kassiano2023"]}
+      ],
+      "default": {"rule": "compound-first, pattern-complete, equipment-constrained"}
+    },
+
+    "progressive_overload": {
+      "grade": "A",
+      "evidence": ["acsm2009", "plotkin2022", "williams2017"],
+      "rationale": "Progression is the non-negotiable driver of adaptation. Load progression and repetition progression produce similar hypertrophy; double progression (fill the rep range, then add load) operationalizes this simply. Periodized structures outperform non-periodized for strength in trained lifters.",
+      "tradeoff": "Aggressive load jumps outpace tissue adaptation, especially in beginners returning after layoffs; small increments with a clear rule beat intuition.",
+      "rules": [
+        {"priority": 10, "conditions": {"experience": "beginner"},     "model": "linear", "increment": "+2-5% load (or smallest plate) each session the top of the rep range is hit at target RIR"},
+        {"priority": 10, "conditions": {"experience": "intermediate"}, "model": "double_progression", "increment": "add reps within range weekly; +~5% load when top of range achieved on all sets"},
+        {"priority": 10, "conditions": {"experience": "advanced"},     "model": "block_or_undulating", "increment": "planned 3-6 week blocks with intensity or volume emphasis", "evidence": ["williams2017"]},
+        {"priority": 30, "conditions": {"age_band": "60+"},            "increment": "halve standard increments; progress reps before load", "evidence": ["fragala2019"]}
+      ],
+      "default": {"model": "double_progression"}
+    },
+
+    "deload": {
+      "grade": "C",
+      "evidence": ["bell2023", "coleman2024"],
+      "rationale": "Direct trial evidence is sparse and shows similar medium-term gains with or without scheduled deloads; expert consensus (Delphi) supports periodic 1-week reductions (~50% volume, moderate load kept) every 4-8 weeks or reactively on fatigue/plateau symptoms.",
+      "tradeoff": "Scheduled deloads may sacrifice a productive week; skipping them risks accumulating fatigue masking progress. Default is reactive-first with a scheduled safety net.",
+      "rules": [
+        {"priority": 10, "conditions": {"experience": "beginner"},     "policy": "reactive_only", "trigger": "2+ consecutive weeks of stalled or regressed performance, persistent joint aches, or sleep/motivation decline"},
+        {"priority": 10, "conditions": {"experience": "intermediate"}, "policy": "scheduled", "every_weeks": 6, "range_weeks": [5, 8]},
+        {"priority": 10, "conditions": {"experience": "advanced"},     "policy": "scheduled", "every_weeks": 5, "range_weeks": [4, 6]},
+        {"priority": 5,  "conditions": {"any": true},                  "prescription": "1 week: ~50% of normal sets, load reduced ~10-20%, stay well shy of failure (3-5 RIR)"}
+      ],
+      "default": {"policy": "reactive with scheduled fallback at 6 weeks"}
+    },
+
+    "exercise_substitutions": {
+      "grade": "C",
+      "evidence": ["acsm2009"],
+      "rationale": "Substitution logic is mechanistic: a valid substitute trains the same muscle group/movement pattern with available equipment while avoiding flagged joints. Hypertrophy outcomes are comparable across exercises matched for muscle, effort, and progression.",
+      "rules": [
+        {"priority": 10, "rule": "substitute must share primary muscle group", "already_implemented": true},
+        {"priority": 10, "rule": "substitute must pass equipment and injury filters", "already_implemented": true},
+        {"priority": 10, "rule": "prefer same movement pattern (horizontal press -> horizontal press) before same-muscle different-pattern", "status": "ENGINE UPGRADE: add pattern tags to exercise DB"},
+        {"priority": 10, "rule": "inherit the sets/reps/RIR scheme of the replaced slot", "already_implemented": true}
+      ],
+      "default": {"rule": "same-muscle, equipment-legal, injury-safe, scheme-inherited"}
+    },
+
+    "recovery": {
+      "grade": "A (sleep, protein) / C (soreness management)",
+      "evidence": ["walsh2021", "morton2018", "helms2014"],
+      "rationale": "Consensus recommends 7-9h sleep for training adults with athletes toward the upper end; protein ~1.6 g/kg/day (upper CI ~2.2) maximizes resistance-training gains; muscle groups generally tolerate loading again within 48-72h at moderate volumes.",
+      "rules": [
+        {"priority": 10, "metric": "sleep",       "target": "7-9 h/night", "evidence": ["walsh2021"]},
+        {"priority": 10, "metric": "protein",     "target": "1.6-2.2 g/kg bodyweight/day", "evidence": ["morton2018"]},
+        {"priority": 20, "metric": "protein",     "conditions": {"goal": "fatloss"}, "target": "2.0-2.7 g/kg/day (up to 3.1 g/kg fat-free mass when lean)", "evidence": ["helms2014"]},
+        {"priority": 10, "metric": "same_muscle_spacing", "target": ">=48 h between hard sessions for the same muscle", "grade": "C"},
+        {"priority": 10, "metric": "soreness_rule", "target": "soreness that impairs ROM or lasts >72h = reduce that muscle's next-session volume ~30%", "grade": "C"}
+      ],
+      "default": {"summary": "7-9h sleep, 1.6-2.2 g/kg protein, 48h muscle spacing"}
+    },
+
+    "experience_level_programming": {
+      "grade": "A",
+      "evidence": ["acsm2009", "williams2017", "pelland2025"],
+      "profiles": {
+        "beginner":     {"split": "full-body", "days": "2-3", "volume": "low end", "intensity": "RIR 2-4", "progression": "linear", "exercise_pool": "simple, machine/dumbbell-biased, no high-skill barbell lifts", "deload": "reactive only"},
+        "intermediate": {"split": "full-body or upper/lower by days", "days": "3-4", "volume": "middle", "intensity": "RIR 1-3", "progression": "double progression", "deload": "every 5-8 weeks"},
+        "advanced":     {"split": "any; specialization allowed", "days": "4-6", "volume": "high end", "intensity": "RIR 0-3 incl. planned failure on isolation", "progression": "block/undulating periodization", "deload": "every 4-6 weeks"}
+      },
+      "already_implemented": ["lvl gating of exercises", "split-by-days mapping"],
+      "default": {"treat_unknown_as": "beginner"}
+    },
+
+    "goal_fatloss": {
+      "grade": "A",
+      "evidence": ["sardeli2018", "helms2014", "schumann2022", "morton2018"],
+      "rationale": "Fat loss is driven by a sustained caloric deficit; resistance training plus high protein preserves lean mass during the deficit. Concurrent cardio is compatible with muscle retention when volumes are sensible.",
+      "prescription": {
+        "resistance": "keep loads and reps challenging (8-15 reps, RIR 1-3); volume lower-middle (8-12 sets/muscle/wk)",
+        "cardio": "2-4 sessions/wk, 15-30 min, any modality tolerated by joints; finishers acceptable",
+        "protein": "2.0-2.7 g/kg/day",
+        "rate_guidance": "0.5-1.0% bodyweight/week deficit pace; steeper cuts increase lean-mass loss risk",
+        "not_prescribed_by_app": "specific calorie targets (refer to dietitian/coach; app gives principles only)"
+      },
+      "default": {"summary": "lift heavy-ish, eat protein, modest deficit, cardio as a tool"}
+    },
+
+    "goal_hypertrophy": {
+      "grade": "A",
+      "evidence": ["pelland2025", "schoenfeld2017load", "robinson2024", "grgic2018rest"],
+      "prescription": {"volume": "10-20 sets/muscle/wk by experience", "frequency": ">=2x/muscle/wk above 10 sets", "reps": "6-15 mixed", "rir": "0-3", "rest": "2-3 min compounds / 60-90s isolation", "progression": "double progression"},
+      "default": {"summary": "the app's volume/intensity/rest tables ARE the hypertrophy prescription"}
+    },
+
+    "goal_strength": {
+      "grade": "A",
+      "evidence": ["grgic2018freq", "schoenfeld2017load", "williams2017", "robinson2024"],
+      "prescription": {"main_lifts": "squat/hinge/press/pull patterns 2-3x/wk", "reps": "3-6 @ >=80-85% (beginners 5-8)", "rir": "2-4", "rest": "3-5 min", "accessories": "hypertrophy-style 6-10 reps", "periodization": "required for advanced"},
+      "default": {"summary": "heavy, specific, frequent, fresh"}
+    },
+
+    "goal_general_fitness": {
+      "grade": "A",
+      "evidence": ["who2020", "acsm2009"],
+      "prescription": {"resistance": ">=2 days/wk all major muscle groups, 1-3 sets x 8-12 reps to moderate effort", "aerobic": "150-300 min/wk moderate OR 75-150 min vigorous", "steps_note": "daily movement counts; finishers in-plan contribute", "flexibility": "2-3 days/wk if mobility flagged"},
+      "default": {"summary": "WHO minimums as the floor, app plan comfortably exceeds them"}
+    },
+
+    "older_adults": {
+      "grade": "A",
+      "evidence": ["fragala2019", "izquierdo2021"],
+      "rationale": "Position statements agree older adults should resistance train 2-3x/wk with progressive intensity (not token loads), include power-oriented work (moving moderate loads fast) for function, plus balance training; sarcopenia countermeasure benefits are strongest with adequate intensity and protein.",
+      "trigger": {"age_band": "60+", "questionnaire_status": "REQUIRES adding an age question"},
+      "prescription": {
+        "frequency": "2-3 days/wk", "sets": "1-3 per exercise, 4-10 sets/muscle/wk",
+        "reps": "8-15 at RIR 2-4, plus optional power sets 40-60% load x 3-6 fast reps",
+        "progression": "slower increments, reps before load",
+        "balance": "include single-leg / stability elements 2x/wk",
+        "protein": ">=1.2-1.6 g/kg/day trending higher than younger adults",
+        "machines": "biased toward machines for safe effort"
+      },
+      "default": {"summary": "train hard but graded; power + balance are features, not extras"}
+    },
+
+    "injury_modifications": {
+      "grade": "B/C",
+      "evidence": ["silbernagel2007", "fragala2019"],
+      "rationale": "The app is not a medical device. Strategy hierarchy: (1) avoid clearly provocative loading patterns per joint flag, (2) substitute same-muscle alternatives, (3) apply the pain-monitoring model (pain <=3/10 that settles by next morning is acceptable during rehab-adjacent training), (4) refer out on red flags.",
+      "joint_rules": {
+        "knee":     {"avoid_patterns": ["deep loaded knee flexion", "high-impact intervals"], "prefer": ["hinge patterns", "leg curls", "glute work", "cycling/rowing cardio"], "already_implemented": true},
+        "shoulder": {"avoid_patterns": ["heavy overhead pressing", "deep dips/flys"], "prefer": ["neutral-grip presses", "landmine-style angles", "rows", "cable work"], "already_implemented": true},
+        "back":     {"avoid_patterns": ["heavy loaded hinging from floor", "loaded spinal flexion/rotation"], "prefer": ["chest-supported rows", "hip thrusts", "leg press", "anti-extension core"], "already_implemented": true},
+        "hip":      {"avoid_patterns": ["deep lunging/split stances", "ballistic hinging"], "prefer": ["bilateral moderate-ROM lower work", "glute bridges"], "already_implemented": true},
+        "wrist":    {"avoid_patterns": ["extended-wrist bodyweight pressing", "heavy direct wrist loading"], "prefer": ["neutral-grip dumbbell work", "machine pressing"], "already_implemented": true},
+        "elbow":    {"avoid_patterns": ["heavy skull crushers/overhead extensions", "high-volume chinning"], "prefer": ["pushdowns with strict elbows", "cable curls moderate load"], "already_implemented": true},
+        "ankle":    {"avoid_patterns": ["running intervals", "deep dorsiflexion demands", "step/lunge patterns"], "prefer": ["bike/rower cardio", "machine lower-body work"], "already_implemented": true},
+        "neck":     {"avoid_patterns": ["barbell back-rack positions", "overhead axial loading"], "prefer": ["supported/machine variants", "neutral-spine work"], "already_implemented": true}
+      },
+      "pain_monitoring": {"acceptable": "pain <=3/10 during exercise that returns to baseline by next morning", "reduce": "pain 4-5/10 -> reduce load/ROM on that pattern", "stop_and_refer": "sharp pain, pain >5/10, night pain, numbness/tingling, or worsening week over week"},
+      "referral_triggers": ["red flags above", "no improvement after 2-3 weeks of modification", "member reports diagnosed condition the flags don't cover"],
+      "default": {"summary": "avoid -> substitute -> pain-monitor -> refer"}
+    }
+  }
+}
